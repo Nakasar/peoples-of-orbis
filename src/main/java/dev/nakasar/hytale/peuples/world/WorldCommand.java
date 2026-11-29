@@ -146,7 +146,7 @@ public final class WorldCommand extends AbstractCommandCollection {
                         .param("village", v == null ? "?" : v.name()).param("x", c.x()).param("z", c.z()));
             }
             for (Inns.Inn inn : Inns.all(world)) {
-                player.sendMessage(Message.translation(KEYS + "state.inn").param("link", inn.link()).param("level", inn.level())
+                player.sendMessage(Message.translation(KEYS + "state.inn").param("link", String.join(", ", inn.links())).param("level", inn.level())
                         .param("open", inn.open() ? 1 : 0).param("x", inn.x()).param("z", inn.z()));
             }
             List<Hamlets.Place> hamlets = Hamlets.all(world);
@@ -295,9 +295,9 @@ public final class WorldCommand extends AbstractCommandCollection {
             if (inn == null) {
                 inn = Inns.begin(world, store, l);
             }
-            // Les travaux finissent tout de suite : l'auberge se pose à l'approche d'un joueur.
-            inn.end = GameClock.seconds(store);
-            WorldLife.registry(world).put(WorldLifeRegistry.Part.INNS, l.key(), inn.format());
+            // Les travaux finissent tout de suite : l'auberge se pose à l'approche d'un joueur (celle du carrefour si la
+            // liaison en a rejoint un).
+            Inns.finishWorks(world, store, inn);
             player.sendMessage(Message.translation(KEYS + "inn.done").param("x", inn.x()).param("z", inn.z()));
         }
     }

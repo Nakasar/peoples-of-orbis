@@ -549,6 +549,8 @@ def texts():
       "The inn between {a} and {b} becomes a true inn: travellers leave their wares there.")
     t(p + "level.3", "L'auberge entre {a} et {b} est devenue un grand relais : nouvelles et courrier de toute la région.",
       "The inn between {a} and {b} is now a great relay: news and mail from all around.")
+    t(p + "joined", "La route entre {a} et {b} passe par l'auberge déjà ouverte entre {c} et {d} : elle devient un carrefour commercial.",
+      "The road between {a} and {b} runs past the inn already standing between {c} and {d}: it becomes a trading crossroads.")
     t(p + "closed", "Plus personne ne passe entre {a} et {b} : l'aubergiste a fermé.", "No one travels between {a} and {b} anymore: the innkeeper has closed.")
     # Campements
     p = w + "camp."
@@ -625,6 +627,8 @@ def texts():
                       ("rival", "{a} et {b} sont rivaux : gare aux escarmouches sur la route.", "{a} and {b} are rivals: beware of skirmishes on the road.")):
         t(p + "relation." + k, fr, en)
     t(p + "inn", "Une auberge accueille les voyageurs entre {a} et {b}.", "An inn welcomes travellers between {a} and {b}.")
+    t(p + "crossroads", "L'auberge entre {a} et {b} est devenue un carrefour : {routes} routes s'y croisent, {villages} villages y commercent.",
+      "The inn between {a} and {b} has become a crossroads: {routes} roads meet there, {villages} villages trade there.")
     t(p + "fair", "La prochaine foire se tiendra à {village} dans {days} jour(s).", "The next fair will be held in {village} in {days} day(s).")
     t(p + "trace", "On dit que des vestiges anciens se cachent à {distance} blocs d'ici, direction {direction}.",
       "They say ancient remains lie {distance} blocks from here, towards the {direction}.")

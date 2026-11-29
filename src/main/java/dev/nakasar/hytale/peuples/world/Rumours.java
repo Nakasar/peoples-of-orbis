@@ -64,7 +64,11 @@ public final class Rumours {
             Village a = Villages.registry(world).byId(ids[0]);
             Village b = ids.length > 1 ? Villages.registry(world).byId(ids[1]) : null;
             if (a != null && b != null && inn.open()) {
-                out.add(Message.translation(KEYS + "inn").param("a", a.name()).param("b", b.name()));
+                int villages = Inns.villages(world, inn).size();
+                out.add(inn.crossroads()
+                        ? Message.translation(KEYS + "crossroads").param("a", a.name()).param("b", b.name())
+                                .param("routes", inn.links().size()).param("villages", villages)
+                        : Message.translation(KEYS + "inn").param("a", a.name()).param("b", b.name()));
             }
         }
         out.addAll(HamletTrips.rumours(world));

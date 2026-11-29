@@ -39,6 +39,16 @@ Quand un chemin d'au moins 400 blocs voit passer du monde (6 voyageurs en 7 jour
 
 Une auberge où personne ne passe pendant 14 jours ferme. Elle rouvre si le passage reprend.
 
+### Carrefours commerciaux
+
+Deux routes qui passent presque au même endroit ne font pas deux auberges voisines. Quand un chemin passe à moins de 96 blocs d'une auberge déjà construite (loin des deux villages, au moins 150 blocs de route de chaque côté), ses voyageurs s'arrêtent à cette auberge dès leur premier passage : elle devient un **carrefour commercial**.
+
+- Les passages de **toutes** les routes du carrefour s'additionnent pour son niveau, sa fermeture et sa réouverture : un carrefour grandit plus vite qu'un relais isolé.
+- Le **troc des voyageurs** (niveau 2) change de peuple chaque jour, parmi tous les villages reliés par le carrefour.
+- Le **courrier** (niveau 3) part vers n'importe lequel de ces villages.
+- L'aubergiste reste celui du peuple qui a bâti l'auberge. Dans l'onglet Monde, la fiche de chaque voisin concerné montre « Carrefour » et le nombre de routes.
+- Une route commerciale de niveau III qui passe par un carrefour compte son auberge.
+
 ## Campements
 
 Chaque jour, un campement peut s'installer à 150-400 blocs d'un village (4 au plus dans le monde), pour 3 à 5 jours :
