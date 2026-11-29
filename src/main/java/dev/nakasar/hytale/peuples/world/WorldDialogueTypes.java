@@ -14,6 +14,8 @@ import dev.nakasar.hytale.peuples.village.Village;
 import dev.nakasar.hytale.peuples.village.Villages;
 import dev.nakasar.hytale.peuples.dialogue.DialogueSpeech;
 
+import dev.nakasar.hytale.peuples.request.GameClock;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -91,12 +93,16 @@ public final class WorldDialogueTypes {
                     }
                     return switch (action) {
                         case "InnShop" -> dev.nakasar.hytale.peuples.reputation.Shops.open(c.store(), c.ref(), c.playerRef(), first, Inns.SHOP);
-                        case "InnTravel" -> dev.nakasar.hytale.peuples.reputation.Shops.open(c.store(), c.ref(), c.playerRef(), first,
-                                Travellers.shop(first.people()));
+                        case "InnTravel" -> {
+                            // Carrefour : le troc des voyageurs change de peuple chaque jour parmi les villages reliés.
+                            Village traders = Inns.tradersVillage(world, inn, GameClock.day(c.store()));
+                            yield dev.nakasar.hytale.peuples.reputation.Shops.open(c.store(), c.ref(), c.playerRef(), traders,
+                                    Travellers.shop(traders.people()));
+                        }
                         default -> {
-                            String[] ids = inn.link().split("\\|");
-                            Village to = Villages.registry(world).byId(ids[ThreadLocalRandom.current().nextInt(ids.length)]);
-                            yield to != null && Travellers.giveLetter(world, c.store(), c.ref(), c.playerRef(), to, null);
+                            List<Village> to = Inns.villages(world, inn);
+                            yield !to.isEmpty() && Travellers.giveLetter(world, c.store(), c.ref(), c.playerRef(),
+                                    to.get(ThreadLocalRandom.current().nextInt(to.size())), null);
                         }
                     };
                 }

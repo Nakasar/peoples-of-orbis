@@ -218,24 +218,31 @@ public final class Wayfarers {
     }
 
     private static Speaker inn(World world, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, Inns.Inn inn, String lang) {
-        String[] ids = inn.link().split("\\|");
-        Village a = Villages.registry(world).byId(ids[0]);
-        Village b = ids.length > 1 ? Villages.registry(world).byId(ids[1]) : null;
+        List<Village> villages = Inns.villages(world, inn);
         Village first = Inns.firstVillage(world, inn);
-        if (a == null || first == null) {
+        if (villages.isEmpty() || first == null) {
             return null;
         }
-        String between = b == null ? a.name() : a.name() + " et " + b.name();
-        String me = "Tu tiens une auberge de relais sur la route entre " + between + ", tenue par le peuple "
-                + people(first.people(), lang) + ". Tu sers la soupe, loges les voyageurs et entends toutes les nouvelles de la route."
+        StringBuilder names = new StringBuilder();
+        for (int i = 0; i < villages.size(); i++) {
+            names.append(i == 0 ? "" : i == villages.size() - 1 ? " et " : ", ").append(villages.get(i).name());
+        }
+        String between = names.toString();
+        String me = (inn.crossroads()
+                ? "Tu tiens une auberge au carrefour de " + inn.links().size() + " routes commerciales, entre " + between
+                        + ", tenue par le peuple " + people(first.people(), lang) + ". Les caravanes et les voyageurs de toutes ces routes"
+                        + " s'y croisent : chaque jour, le troc des voyageurs vient d'un autre de ces villages."
+                : "Tu tiens une auberge de relais sur la route entre " + between + ", tenue par le peuple " + people(first.people(), lang) + ".")
+                + " Tu sers la soupe, loges les voyageurs et entends toutes les nouvelles de la route."
                 + (inn.level() >= 2 ? " Ton auberge a grandi avec le passage." : "")
                 + " Tu peux confier au joueur une lettre pour un des villages de la route.";
         List<Speaker.Act> acts = List.of(new Speaker.Act("prendre_lettre",
-                "Confie au joueur une lettre pour " + between + " (l'un des deux, au hasard).", () -> {
-            Village to = Villages.registry(world).byId(ids[ThreadLocalRandom.current().nextInt(ids.length)]);
-            return to != null && Travellers.giveLetter(world, store, ref, player, to, null);
+                "Confie au joueur une lettre pour " + between + " (l'un d'eux, au hasard).", () -> {
+            Village to = villages.get(ThreadLocalRandom.current().nextInt(villages.size()));
+            return Travellers.giveLetter(world, store, ref, player, to, null);
         }));
-        return new Speaker("I:" + inn.link(), "l'aubergiste " + people(first.people(), lang) + " du relais entre " + between,
+        String where = inn.crossroads() ? "du carrefour entre " : "du relais entre ";
+        return new Speaker("I:" + inn.link(), "l'aubergiste " + people(first.people(), lang) + " " + where + between,
                 voice(first.people()) + " Aubergiste : accueillant, bavard, aime colporter les nouvelles.",
                 common(world, store, ref, player, me, lang), acts);
     }

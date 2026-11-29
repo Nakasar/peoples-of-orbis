@@ -1592,6 +1592,15 @@ d'avant-postes y passent aussi (`Ambushes.convoy`, clé `C:<clé>`, `AnnexState.
 **2. Auberges (`Inns`).** Liaison de 400 blocs au moins et 6 passages en 7 jours : chantier de 12 h de jeu à
 mi-chemin, 12 blocs de côté, prefab par zone + `Furniture_Tavern_Sign` ; niveaux 2 (12) et 3 (18) ; fermeture après 14 jours sans
 passage, réouverture si le trafic revient. Aubergiste `<Peuple>_Innkeeper`, dialogue `Monde_Aubergiste`.
+Carrefours (Kevin, 29 novembre 2026) : une liaison sans auberge dont la route passe à moins de `CROSS_RANGE` (96) blocs
+d'une auberge existante, à au moins `CROSS_MARGIN` (150) blocs de route et de distance de chaque village, ou dont le
+site prévu tombe à moins de 96 blocs d'elle, la rejoint dès son premier passage (`Inns.crossroads`, `Inns.join`) :
+entrée `c|d = @a|b` dans la partie INNS, `Inns.get` la résout vers l'auberge hôte et `Inn.links()` liste toutes les
+liaisons servies. Niveau, fermeture et réouverture sur la somme des passages (`Inns.traffic`) ; troc des voyageurs du
+village `Inns.tradersVillage` (tour quotidien), lettre vers un village quelconque du carrefour (`Inns.villages`) ;
+rumeur `world.rumour.crossroads`, pastille `sheet.crossroads`, conseil `hint.crossroads`. Chaque matin,
+`mergeDuplicates` fond une auberge pas encore posée et seule sur sa liaison dans une voisine posée (ou de clé plus
+petite) : les mondes déjà sauvés perdent leurs doublons non construits ; une auberge déjà posée reste debout.
 
 **3. Campements (`Camps`).** 25 % chaque matin, 4 au plus, 150-400 blocs d'un village, 3 à 5 jours, prefabs
 temporaires (`Sites.pasteTemporary` : différence sauvée dans STRUCTURES, `restore` ne remet que les blocs inchangés).

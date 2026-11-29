@@ -322,9 +322,10 @@ public final class WorldPage extends InteractiveCustomUIPage<WorldPage.Event> {
         if (herd != null && distance(v, herd[0], herd[1]) <= Links.MAX_LENGTH) {
             pois.add(new Object[] {"Herd", herd[0], herd[1], Message.translation(KEYS + "compass.herd")});
         }
+        java.util.Set<String> innsSeen = new java.util.HashSet<>(); // un carrefour sert plusieurs liaisons du village
         for (Links.Link l : links) {
             Inns.Inn inn = Inns.get(world, l.key());
-            if (inn != null && inn.open()) {
+            if (inn != null && inn.open() && innsSeen.add(inn.link())) {
                 pois.add(new Object[] {"Inn", (double) inn.x(), (double) inn.z(), null});
             }
         }
@@ -523,7 +524,8 @@ public final class WorldPage extends InteractiveCustomUIPage<WorldPage.Event> {
         Inns.Inn inn = Inns.get(world, l.key());
         int traffic = Links.traffic(world, l.key(), day);
         if (inn != null && inn.open()) {
-            chips.add(new Object[] {"Inn", Message.translation(TAB_KEYS + "sheet.inn").param("level", inn.level()), GOLD});
+            chips.add(new Object[] {"Inn", Message.translation(TAB_KEYS + (inn.crossroads() ? "sheet.crossroads" : "sheet.inn"))
+                    .param("level", inn.level()).param("routes", inn.links().size()), GOLD});
         } else if (inn != null && inn.building()) {
             chips.add(new Object[] {"Inn", Message.translation(TAB_KEYS + "sheet.innWorks"), GOLD});
         } else if (l.length() >= Inns.MIN_LENGTH) {
@@ -657,7 +659,10 @@ public final class WorldPage extends InteractiveCustomUIPage<WorldPage.Event> {
             return new Object[] {"Shield", Message.translation(TAB_KEYS + "hint.reinforce").param("range", Relations.REINFORCE_RANGE), false};
         }
         if (inn != null && inn.open()) {
-            return new Object[] {"Inn", Message.translation(TAB_KEYS + "hint.inn"), false};
+            return new Object[] {"Inn", inn.crossroads()
+                    ? Message.translation(TAB_KEYS + "hint.crossroads").param("routes", inn.links().size())
+                    .param("villages", Inns.villages(world, inn).size())
+                    : Message.translation(TAB_KEYS + "hint.inn"), false};
         }
         if (inn == null && l.length() >= Inns.MIN_LENGTH) {
             return new Object[] {"Inn", Message.translation(TAB_KEYS + "hint.innSoon").param("need", Inns.TRAFFIC_1).param("count", traffic), false};

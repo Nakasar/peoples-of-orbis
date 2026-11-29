@@ -22,6 +22,7 @@ import org.joml.Vector3d;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +36,16 @@ import java.util.Map;
  * {@value #TRAFFIC_3} (rumeurs et lettres). Les voyageurs y passent la nuit. Sans passage pendant
  * {@value #CLOSE_DAYS} jours, l'aubergiste s'en va : l'auberge reste debout, vide (une trace de plus).
  *
- * <p>État sauvé ({@link WorldLifeRegistry.Part#INNS}) : {@code a|b = étape|x|y|z|niveau|fin des travaux|sens}.
+ * <p>Carrefours (Kevin, 29 novembre 2026) : une liaison dont la route passe à moins de {@value #CROSS_RANGE} blocs
+ * d'une auberge déjà posée (ou dont l'auberge se poserait à moins de {@value #CROSS_RANGE} blocs d'elle), loin des
+ * villages (au moins {@value #CROSS_MARGIN} blocs de route de chaque bout), n'en construit pas une deuxième : elle
+ * rejoint l'auberge existante dès son premier passage, qui devient un carrefour. Le niveau, la fermeture et la
+ * réouverture se jugent sur la somme des passages de toutes ses routes ; le troc des voyageurs change de peuple chaque
+ * jour parmi les villages du carrefour et les lettres partent vers n'importe lequel d'entre eux. Une auberge pas encore
+ * posée qui double un carrefour voisin s'y fond (mondes déjà sauvés).
+ *
+ * <p>État sauvé ({@link WorldLifeRegistry.Part#INNS}) : {@code a|b = étape|x|y|z|niveau|fin des travaux|sens|posée|rx|rz}
+ * pour la liaison qui a bâti l'auberge, {@code c|d = @a|b} pour une liaison qui passe par elle.
  */
 public final class Inns {
 
@@ -48,6 +58,12 @@ public final class Inns {
     public static final int CLOSE_DAYS = 14;
     /** Écart entre la route et l'auberge. */
     private static final int ASIDE = 12;
+    /** Distance d'une route (ou du site prévu) à une auberge existante pour en faire un carrefour. */
+    public static final int CROSS_RANGE = 96;
+    /** Longueur de route minimale entre l'auberge et chaque village pour qu'une liaison la rejoigne. */
+    public static final int CROSS_MARGIN = 150;
+    /** Valeur d'une liaison qui passe par l'auberge d'une autre. */
+    private static final String ALIAS = "@";
     public static final String KEYS = WorldLife.KEYS + "inn.";
     public static final String DIALOGUE = "Monde_Aubergiste";
     public static final String SHOP = "Nakasar_Peuples_Inn";
@@ -70,9 +86,12 @@ public final class Inns {
         /** Point de la route en face de l'auberge. */
         int rx;
         int rz;
+        /** Liaisons servies : celle qui l'a bâtie d'abord, puis celles qui passent par elle. */
+        final List<String> links = new ArrayList<>();
 
         Inn(String link) {
             this.link = link;
+            links.add(link);
         }
 
         static Inn parse(String link, String v) {
@@ -123,8 +142,19 @@ public final class Inns {
             return z;
         }
 
+        /** Liaison qui a bâti l'auberge (clé de son état sauvé). */
         public String link() {
             return link;
+        }
+
+        /** Toutes les liaisons qui passent par l'auberge. */
+        public List<String> links() {
+            return Collections.unmodifiableList(links);
+        }
+
+        /** Plusieurs routes s'y croisent. */
+        public boolean crossroads() {
+            return links.size() > 1;
         }
     }
 
@@ -134,24 +164,126 @@ public final class Inns {
     private Inns() {
     }
 
+    /** Les auberges (une par site, avec toutes les liaisons qui y passent). */
     public static List<Inn> all(World world) {
-        List<Inn> out = new ArrayList<>();
-        for (Map.Entry<String, String> e : WorldLife.registry(world).part(WorldLifeRegistry.Part.INNS).entrySet()) {
-            Inn i = Inn.parse(e.getKey(), e.getValue());
-            if (i != null) {
-                out.add(i);
+        Map<String, String> part = WorldLife.registry(world).part(WorldLifeRegistry.Part.INNS);
+        Map<String, Inn> hosts = new LinkedHashMap<>();
+        for (Map.Entry<String, String> e : part.entrySet()) {
+            if (!e.getValue().startsWith(ALIAS)) {
+                Inn i = Inn.parse(e.getKey(), e.getValue());
+                if (i != null) {
+                    hosts.put(e.getKey(), i);
+                }
+            }
+        }
+        for (Map.Entry<String, String> e : part.entrySet()) {
+            if (e.getValue().startsWith(ALIAS)) {
+                Inn host = hosts.get(e.getValue().substring(ALIAS.length()));
+                if (host != null) {
+                    host.links.add(e.getKey());
+                }
+            }
+        }
+        return new ArrayList<>(hosts.values());
+    }
+
+    /** L'auberge par laquelle passe la liaison (la sienne ou celle du carrefour qu'elle a rejoint), ou null. */
+    public static Inn get(World world, String link) {
+        Map<String, String> part = WorldLife.registry(world).part(WorldLifeRegistry.Part.INNS);
+        String v = part.get(link);
+        if (v == null) {
+            return null;
+        }
+        String host = link;
+        if (v.startsWith(ALIAS)) {
+            host = v.substring(ALIAS.length());
+            v = part.get(host);
+            if (v == null || v.startsWith(ALIAS)) {
+                return null;
+            }
+        }
+        Inn inn = Inn.parse(host, v);
+        if (inn == null) {
+            return null;
+        }
+        for (Map.Entry<String, String> e : part.entrySet()) {
+            if (e.getValue().equals(ALIAS + host)) {
+                inn.links.add(e.getKey());
+            }
+        }
+        return inn;
+    }
+
+    private static boolean hosted(World world, String link) {
+        String v = WorldLife.registry(world).get(WorldLifeRegistry.Part.INNS, link);
+        return v != null && !v.startsWith(ALIAS);
+    }
+
+    private static void save(World world, Inn inn) {
+        WorldLife.registry(world).put(WorldLifeRegistry.Part.INNS, inn.link, inn.format());
+    }
+
+    /** Les travaux finissent tout de suite (/monde) : l'auberge se pose à l'approche d'un joueur. */
+    public static void finishWorks(World world, Store<EntityStore> store, Inn inn) {
+        inn.end = GameClock.seconds(store);
+        save(world, inn);
+    }
+
+    /** Liaisons encore valides qui passent par l'auberge (celle qui l'a bâtie d'abord). */
+    static List<Links.Link> served(World world, Inn inn) {
+        List<Links.Link> out = new ArrayList<>();
+        for (String key : inn.links) {
+            String[] ids = key.split("\\|");
+            Links.Link l = ids.length == 2 ? Links.of(world, ids[0], ids[1]) : null;
+            if (l != null) {
+                out.add(l);
             }
         }
         return out;
     }
 
-    public static Inn get(World world, String link) {
-        String v = WorldLife.registry(world).get(WorldLifeRegistry.Part.INNS, link);
-        return v == null ? null : Inn.parse(link, v);
+    /** Villages reliés par l'auberge, sans doublon, dans l'ordre de ses liaisons. */
+    public static List<Village> villages(World world, Inn inn) {
+        Map<String, Village> out = new LinkedHashMap<>();
+        for (String key : inn.links) {
+            for (String id : key.split("\\|")) {
+                Village v = Villages.registry(world).byId(id);
+                if (v != null) {
+                    out.putIfAbsent(id, v);
+                }
+            }
+        }
+        return new ArrayList<>(out.values());
     }
 
-    private static void save(World world, Inn inn) {
-        WorldLife.registry(world).put(WorldLifeRegistry.Part.INNS, inn.link, inn.format());
+    /** Passages des {@value Links#WINDOW_DAYS} derniers jours sur toutes les routes de l'auberge. */
+    public static int traffic(World world, Inn inn, long day) {
+        int sum = 0;
+        for (String key : inn.links) {
+            sum += Links.traffic(world, key, day);
+        }
+        return sum;
+    }
+
+    private static long lastPass(World world, Inn inn) {
+        long last = Long.MIN_VALUE;
+        for (String key : inn.links) {
+            last = Math.max(last, Links.lastPass(world, key));
+        }
+        return last;
+    }
+
+    /** Annonce à chaque village de l'auberge, une seule fois, avec les noms de sa propre liaison. */
+    private static void announce(World world, Inn inn, List<Links.Link> served, String key, NotificationStyle style) {
+        java.util.Set<String> told = new java.util.HashSet<>();
+        for (Links.Link l : served) {
+            Message m = Message.translation(KEYS + key).param("a", l.a().name()).param("b", l.b().name());
+            for (Village v : List.of(l.a(), l.b())) {
+                if (told.add(v.id())) {
+                    Chantiers.announce(world, v, m, null, style);
+                }
+            }
+        }
     }
 
     /** L'auberge tenue par ce PNJ. */
@@ -177,29 +309,26 @@ public final class Inns {
     // ---- Chaque matin ----
 
     static void morning(World world, Store<EntityStore> store, long day) {
-        for (Links.Link link : Links.all(world)) {
-            Inn inn = get(world, link.key());
-            int traffic = Links.traffic(world, link.key(), day);
-            if (inn == null) {
-                if (link.length() >= MIN_LENGTH && traffic >= TRAFFIC_1) {
-                    begin(world, store, link);
-                }
+        mergeDuplicates(world);
+        for (Inn inn : all(world)) {
+            List<Links.Link> served = served(world, inn);
+            if (served.isEmpty()) {
                 continue;
             }
+            int traffic = traffic(world, inn, day);
             if (inn.stage == OPEN) {
                 int level = traffic >= TRAFFIC_3 ? 3 : traffic >= TRAFFIC_2 ? 2 : 1;
                 if (level > inn.level) {
                     inn.level = level;
-                    Message m = Message.translation(KEYS + "level." + level).param("a", link.a().name()).param("b", link.b().name());
-                    Chantiers.announce(world, link.a(), m, null, NotificationStyle.Success);
-                    Chantiers.announce(world, link.b(), m, null, NotificationStyle.Success);
+                    announce(world, inn, served, "level." + level, NotificationStyle.Success);
                 }
-                long last = Links.lastPass(world, link.key());
+                long last = lastPass(world, inn);
                 if (last != Long.MIN_VALUE && day - last >= CLOSE_DAYS) {
                     inn.stage = CLOSED;
                     removeKeeper(store, inn.link);
-                    Chantiers.announce(world, link.a(), Message.translation(KEYS + "closed").param("a", link.a().name())
-                            .param("b", link.b().name()), null, NotificationStyle.Warning);
+                    Links.Link first = served.get(0);
+                    Chantiers.announce(world, first.a(), Message.translation(KEYS + "closed").param("a", first.a().name())
+                            .param("b", first.b().name()), null, NotificationStyle.Warning);
                 }
                 save(world, inn);
             } else if (inn.stage == CLOSED && traffic >= TRAFFIC_1) {
@@ -208,6 +337,95 @@ public final class Inns {
                 save(world, inn);
             }
         }
+        for (Links.Link link : Links.all(world)) {
+            if (get(world, link.key()) != null) {
+                continue;
+            }
+            int traffic = Links.traffic(world, link.key(), day);
+            if (traffic <= 0) {
+                continue;
+            }
+            Inn cross = crossroads(world, link, other -> true);
+            if (cross != null) {
+                join(world, cross, link);
+            } else if (link.length() >= MIN_LENGTH && traffic >= TRAFFIC_1) {
+                begin(world, store, link);
+            }
+        }
+    }
+
+    /**
+     * L'auberge existante que la route de la liaison croise (route à moins de {@value #CROSS_RANGE} blocs, loin des
+     * deux villages) ou près de laquelle la sienne se poserait, la plus proche ; null s'il n'y en a pas.
+     */
+    static Inn crossroads(World world, Links.Link link, java.util.function.Predicate<Inn> accept) {
+        Routes.Path path = Links.path(world, link.a(), link.b());
+        double length = path.length();
+        double[] site = site(path);
+        Inn best = null;
+        double bestD = CROSS_RANGE;
+        for (Inn inn : all(world)) {
+            if (inn.links.contains(link.key()) || !accept.test(inn)) {
+                continue;
+            }
+            double at = path.closest(inn.x, inn.z, 0, length);
+            double[] p = path.point(at);
+            double onRoad = Math.hypot(inn.x - p[0], inn.z - p[1]);
+            boolean far = at >= CROSS_MARGIN && length - at >= CROSS_MARGIN
+                    && Math.hypot(link.a().x() - inn.x, link.a().z() - inn.z) >= CROSS_MARGIN
+                    && Math.hypot(link.b().x() - inn.x, link.b().z() - inn.z) >= CROSS_MARGIN;
+            double d = Math.min(far ? onRoad : Double.MAX_VALUE,
+                    length >= MIN_LENGTH ? Math.hypot(inn.x - site[0], inn.z - site[1]) : Double.MAX_VALUE);
+            if (d <= bestD) {
+                best = inn;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
+    /** La liaison passe désormais par l'auberge `inn` : un carrefour. */
+    static void join(World world, Inn inn, Links.Link link) {
+        WorldLife.registry(world).put(WorldLifeRegistry.Part.INNS, link.key(), ALIAS + inn.link);
+        String[] ids = inn.link.split("\\|");
+        Village c = Villages.registry(world).byId(ids[0]);
+        Village d = ids.length > 1 ? Villages.registry(world).byId(ids[1]) : null;
+        Message m = Message.translation(KEYS + "joined").param("a", link.a().name()).param("b", link.b().name())
+                .param("c", c == null ? "?" : c.name()).param("d", d == null ? "?" : d.name());
+        Chantiers.announce(world, link.a(), m, null, NotificationStyle.Success);
+        Chantiers.announce(world, link.b(), m, null, NotificationStyle.Success);
+        PeuplesPlugin.get().getLogger().atInfo().log("Peuples (monde vivant) : la liaison %s passe par l'auberge %s (carrefour)",
+                link.key(), inn.link);
+    }
+
+    /**
+     * Une auberge pas encore posée, seule sur sa liaison, qui double une auberge voisine (posée, ou plus ancienne par
+     * sa clé) s'y fond : sa liaison passe par la voisine.
+     */
+    private static void mergeDuplicates(World world) {
+        for (Inn inn : all(world)) {
+            if (inn.built || inn.crossroads() || !hosted(world, inn.link)) {
+                continue;
+            }
+            String[] ids = inn.link.split("\\|");
+            Links.Link link = ids.length == 2 ? Links.of(world, ids[0], ids[1]) : null;
+            if (link == null) {
+                continue;
+            }
+            Inn target = crossroads(world, link, o -> !o.link.equals(inn.link) && hosted(world, o.link)
+                    && (o.built || o.link.compareTo(inn.link) < 0));
+            if (target != null) {
+                join(world, target, link);
+            }
+        }
+    }
+
+    /** Site prévu de l'auberge d'une route : à mi-chemin, à {@value #ASIDE} blocs sur le côté. */
+    private static double[] site(Routes.Path path) {
+        double at = path.length() / 2;
+        double[] p = path.point(at);
+        double[] d = path.dir(at);
+        return new double[] {p[0] - d[1] * ASIDE, p[1] + d[0] * ASIDE};
     }
 
     /** Lance le chantier de l'auberge de la liaison (aussi /monde). */
@@ -240,29 +458,27 @@ public final class Inns {
     static void step(World world, Store<EntityStore> store, List<Vector3d> players) {
         long now = GameClock.seconds(store);
         for (Inn inn : all(world)) {
-            String[] ids = inn.link.split("\\|");
-            Links.Link link = ids.length == 2 ? Links.of(world, ids[0], ids[1]) : null;
-            if (link == null) {
+            List<Links.Link> served = served(world, inn);
+            if (served.isEmpty()) {
                 removeKeeper(store, inn.link);
                 continue;
             }
+            People people = firstVillage(world, inn).people();
             if (inn.stage == WORKS && now >= inn.end) {
                 inn.stage = OPEN;
                 save(world, inn);
-                Message m = Message.translation(KEYS + "opened").param("a", link.a().name()).param("b", link.b().name());
-                Chantiers.announce(world, link.a(), m, null, NotificationStyle.Success);
-                Chantiers.announce(world, link.b(), m, null, NotificationStyle.Success);
+                announce(world, inn, served, "opened", NotificationStyle.Success);
             }
             boolean near = WorldLife.near(players, inn.x, inn.z, WorldLife.REAL_RANGE);
             if (!inn.built && inn.stage != WORKS && near && Sites.loaded(world, inn.x, inn.z)) {
-                build(world, store, inn, link.a().people());
+                build(world, store, inn, people);
             }
             Ref<EntityStore> keeper = KEEPERS.get(inn.link);
             boolean wanted = inn.stage == OPEN && inn.built && near;
             if (!wanted && keeper != null) {
                 removeKeeper(store, inn.link);
             } else if (wanted && (keeper == null || !keeper.isValid()) && WorldLife.budget(world, 1)) {
-                spawnKeeper(world, store, inn, link.a().people());
+                spawnKeeper(world, store, inn, people);
             }
         }
     }
@@ -337,6 +553,10 @@ public final class Inns {
             return false;
         }
         double innAt = path.closest(inn.x, inn.z, 0, path.length());
+        double[] p = path.point(innAt);
+        if (Math.hypot(inn.x - p[0], inn.z - p[1]) > CROSS_RANGE + ASIDE) {
+            return false; // carrefour rejoint par le site : la route du voyageur passe trop loin
+        }
         return t.at < innAt - 3;
     }
 
@@ -362,9 +582,23 @@ public final class Inns {
         return best;
     }
 
-    /** Village du premier peuple de l'auberge (son troc). */
+    /** Village du premier peuple de l'auberge (son aubergiste, son prefab, ses repas). */
     static Village firstVillage(World world, Inn inn) {
-        return Villages.registry(world).byId(inn.link.split("\\|")[0]);
+        Village v = Villages.registry(world).byId(inn.link.split("\\|")[0]);
+        if (v == null) {
+            List<Village> all = villages(world, inn);
+            v = all.isEmpty() ? null : all.get(0);
+        }
+        return v;
+    }
+
+    /** Village dont le troc des voyageurs est servi aujourd'hui : il change chaque jour parmi ceux du carrefour. */
+    static Village tradersVillage(World world, Inn inn, long day) {
+        List<Village> all = villages(world, inn);
+        if (all.size() <= 1) {
+            return firstVillage(world, inn);
+        }
+        return all.get((int) Math.floorMod(day, (long) all.size()));
     }
 
     /** Le PNJ n'est plus (retiré ou mort). */
