@@ -55,6 +55,10 @@
       ]
     }
   ],
+  "Terroir": {
+    "ItemId": "Ingredient_Leather_Heavy",
+    "Quantity": 2
+  },
   "Specialties": [
     {
       "Id": "Trappeur",

@@ -881,7 +881,8 @@ def plot_workshops(fr, en, errors):
             for project in projects:
                 wid = f"{people}_{pid}_{project['id']}"
                 PLOT_META[wid] = (project.get("category"), bool(project.get("legacy")),
-                                  plots.INPUTS.get((layout_id, project["id"]), []), plots.requires(layout_id, project))
+                                  plots.INPUTS.get((layout_id, project["id"]), []), plots.requires(layout_id, project),
+                                  plots.CRAFTS.get((layout_id, project["id"])))
                 bid = plots.building_id(pid, project["id"])
                 jid = plots.job_id(pid, project["job"])
                 fr[f"building.{bid}"], en[f"building.{bid}"] = project["fr"], project["en"]
@@ -1469,7 +1470,16 @@ def main():
         if wid in twins:
             doc["Twin"] = twins[wid]
         if wid in PLOT_META:
-            category, legacy, inputs, need = PLOT_META[wid]
+            category, legacy, inputs, need, craft = PLOT_META[wid]
+            if craft:
+                craft_in, (craft_out, craft_n) = craft
+                for item in [i for i, _ in craft_in] + [craft_out]:
+                    if item not in items:
+                        errors.append(f"{wid} : objet d'artisanat de luxe inconnu {item}")
+                if people == "Kweebec" and any(i.startswith("Ingredient_Bar_") for i in [x for x, _ in craft_in] + [craft_out]):
+                    errors.append(f"{wid} : les Kweebecs n'échangent aucun métal (artisanat de luxe)")
+                doc["Craft"] = {"Inputs": [{"ItemId": i, "Quantity": q} for i, q in craft_in],
+                                "Output": {"ItemId": craft_out, "Quantity": craft_n}}
             if category:
                 doc["Category"] = category
             if legacy:
@@ -1490,6 +1500,13 @@ def main():
                 doc["RequiresLuxuries"] = need["Luxuries"]
             if need.get("Routes"):
                 doc["RequiresRoutes"] = need["Routes"]
+        terroir = plots.TERROIR.get(layout_id)
+        if terroir and terroir[0] == building_id:
+            if terroir[1] not in items:
+                errors.append(f"{wid} : luxe du terroir inconnu {terroir[1]}")
+            if building.get("Tier", 0) > 1:
+                errors.append(f"{wid} : le bâtiment du terroir doit être debout au palier 1 (palier {building.get('Tier')})")
+            doc["Terroir"] = {"ItemId": terroir[1], "Quantity": terroir[2]}
         specialties(doc, wid, people, name_fr, name_en, items, roles, fr, en, errors, building)
         (OUT / f"{wid}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         fr[f"workshop.{wid}.name"] = name_fr

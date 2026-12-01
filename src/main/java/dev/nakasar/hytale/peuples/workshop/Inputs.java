@@ -50,7 +50,18 @@ public final class Inputs {
         return w.inputs().length == 0 || ws == null || !ws.stopped();
     }
 
-    /** Prélèvement du matin pour tous les ateliers ouverts des villages (thread du monde, une fois par jour de jeu). */
+    /** Matins de terroir gardés au dépôt au plus (au-delà, le bâtiment du terroir ne verse plus rien). */
+    public static final int TERROIR_STOCK = 4;
+    /** Matins de production d'artisanat de luxe gardés au dépôt au plus (au-delà, l'atelier garde le luxe importé). */
+    public static final int CRAFT_STOCK = 4;
+
+    /** Dernier matin traité par village|atelier pour le terroir et l'artisanat de luxe (une fois par jour de jeu). */
+    private static final Map<String, Long> LUXURY_DAY = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Prélèvement du matin pour tous les ateliers ouverts des villages (thread du monde, une fois par jour de jeu), puis
+     * production des luxes : terroir et artisanat de luxe (Kevin, 1er décembre 2026).
+     */
     public static void morning(World world, Store<EntityStore> store) {
         long day = GameClock.day(store);
         for (Village village : Villages.registry(world).all()) {
@@ -58,8 +69,83 @@ public final class Inputs {
                 if (w.inputs().length > 0) {
                     consume(world, village, w, day);
                 }
+                if (village.isHamlet()) {
+                    continue;
+                }
+                if (w.terroir() != null) {
+                    terroir(world, village, w, day);
+                }
+                if (w.craft() != null) {
+                    craft(world, village, w, day);
+                }
             }
         }
+    }
+
+    /**
+     * Bâtiment du terroir debout (Kevin, 1er décembre 2026 : « dès leur premier palier atteignable sans luxe, un bâtiment
+     * de production qui leur permet de récupérer une ressource de luxe à exporter ») : il verse le luxe du peuple au
+     * dépôt chaque matin dès le palier {@link dev.nakasar.hytale.peuples.world.TradeAccess#TERROIR_EXPORT}, jusqu'à
+     * {@value #TERROIR_STOCK} matins d'avance.
+     */
+    static void terroir(World world, Village village, Workshop w, long day) {
+        if (village.tier() < dev.nakasar.hytale.peuples.world.TradeAccess.TERROIR_EXPORT || !once(village, w, day)) {
+            return;
+        }
+        Map<String, Integer> deposit = Villages.depositContents(world, village);
+        if (deposit == null) {
+            return; // dépôt pas chargé : la caravane part quand même pleine (source TERROIR), rien ne se perd
+        }
+        VillageLayout.Material m = w.terroir();
+        if (deposit.getOrDefault(m.itemId(), 0) >= m.quantity() * TERROIR_STOCK) {
+            return;
+        }
+        dev.nakasar.hytale.peuples.world.TradeRoutes.deliver(world, village,
+                java.util.List.of(new com.hypixel.hytale.server.core.inventory.ItemStack(m.itemId(), m.quantity())));
+    }
+
+    /**
+     * Artisanat de luxe (Kevin, 1er décembre 2026 : « ces bâtiments d'artisanat vont consommer des ressources de luxe
+     * importées pour produire à leur tour des ressources exportables ») : l'atelier qui tourne prend au dépôt son luxe
+     * importé et y verse sa production (× niveau), tant qu'il en reste moins de {@value #CRAFT_STOCK} matins.
+     */
+    static void craft(World world, Village village, Workshop w, long day) {
+        if (!running(village, w) || !once(village, w, day)) {
+            return;
+        }
+        Workshop.Craft c = w.craft();
+        Map<String, Integer> deposit = Villages.depositContents(world, village);
+        ItemContainer chest = Villages.depositChest(world, village);
+        if (deposit == null || chest == null) {
+            return;
+        }
+        WorkshopState ws = village.workshopIfPresent(w.getId());
+        int level = ws == null ? 1 : Math.max(1, ws.level());
+        int made = c.output().quantity() * level;
+        if (deposit.getOrDefault(c.output().itemId(), 0) >= made * CRAFT_STOCK) {
+            return;
+        }
+        for (VillageLayout.Material m : c.inputs()) {
+            if (deposit.getOrDefault(m.itemId(), 0) < m.quantity()) {
+                return; // luxe importé pas (encore) au dépôt : pas de production ce matin
+            }
+        }
+        for (VillageLayout.Material m : c.inputs()) {
+            Requests.take(chest, m.itemId(), m.quantity());
+        }
+        dev.nakasar.hytale.peuples.world.TradeRoutes.deliver(world, village,
+                java.util.List.of(new com.hypixel.hytale.server.core.inventory.ItemStack(c.output().itemId(), made)));
+    }
+
+    /** Vrai la première fois ce jour pour ce village et cet atelier. */
+    private static boolean once(Village village, Workshop w, long day) {
+        Long was = LUXURY_DAY.put(village.id() + "|" + w.getId(), day);
+        return was == null || was != day;
+    }
+
+    /** Admin : oublie les matins traités (rechargement). */
+    public static void clearAll() {
+        LUXURY_DAY.clear();
     }
 
     /** Prend les ressources du jour au dépôt, ou met l'atelier à l'arrêt (annonce au changement d'état). */

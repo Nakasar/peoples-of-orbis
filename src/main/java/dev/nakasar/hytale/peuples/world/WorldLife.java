@@ -429,6 +429,7 @@ public final class WorldLife {
         HamletTrips.clearAll();
         TradeCaravans.clearAll();
         TradeAccess.clearAll();
+        dev.nakasar.hytale.peuples.workshop.Inputs.clearAll();
         Garrisons.clearAll();
         Sieges.clearAll();
         Camps.clearAll();

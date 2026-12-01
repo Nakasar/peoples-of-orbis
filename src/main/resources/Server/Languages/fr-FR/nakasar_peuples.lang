@@ -9431,3 +9431,6 @@ world.autonomy.plan.annex = Le conseil prévoit de fonder {building}.
 world.autonomy.plan.plot = Terrain {plot} réservé par le conseil pour {building}.
 annex.startedByVillage = Le conseil de {village} a posé la fondation : {building}. Travaux pendant {hours} h.
 # ---- Fin des villages autonomes ----
+# ---- Équilibrage des peuples ----
+world.trade.redundant = La route entre {a} et {b} ne leur apporte plus rien de neuf : le conseil la ferme pour en ouvrir une plus utile.
+world.autonomy.defense = Trop de raids : le conseil de {village} renforce sa défense ({building}).

@@ -553,6 +553,34 @@ INPUTS = {
 }
 
 
+# Artisanat de luxe (Kevin, 1er décembre 2026 : « ces bâtiments d'artisanat vont consommer des ressources de luxe importées
+# pour produire à leur tour des ressources exportables ») : un atelier par peuple transforme chaque matin le luxe du terroir
+# d'un autre peuple (importé par une route commerciale) en un luxe d'artisan, exporté comme sa production
+# (workshop/Inputs, world/TradeCatalogue). Le luxe importé remplace l'exigence de métal ou de cuir de l'atelier
+# (ARTISAN_REQUIRES) : le conseil le bâtit dès que l'import arrive. Clé (plan, projet) : (entrées par jour, (sortie, nombre
+# par niveau)).
+CRAFTS = {
+    ("Kweebec_Oak", "Herboristerie"): ([("Ingredient_Spices", 1)], ("Food_Pie_Apple", 2)),             # tartes épicées
+    ("Trork_Camp", "Forge_De_Guerre"): ([("Ingredient_Crystal_Purple", 1)], ("Ingredient_Bar_Gold", 1)),  # or de pillage
+    ("Feran_Oasis", "Tissage"): ([("Plant_Fruit_Azure", 1)], ("Ingredient_Bolt_Silk", 1)),            # soie teinte d'azur
+    ("Renonce_Givre", "Fumoir"): ([("Ingredient_Spices", 1)], ("Food_Fish_Raw_Rare", 2)),             # poisson fumé épicé
+    ("Slothian_Monastere", "Taillerie"): ([("Ingredient_Leather_Heavy", 1)], ("Ingredient_Bar_Gold", 1)),  # dorure au four
+}
+
+# Bâtiment du terroir (Kevin, 1er décembre 2026 : « dès leur premier palier atteignable sans luxe, un bâtiment de
+# production qui leur permet de récupérer une ressource de luxe à exporter ») : un bâtiment du plan, debout dès le
+# palier 0 ou 1, verse chaque matin le luxe du terroir au dépôt (dès le palier world/TradeAccess.TERROIR_EXPORT) ; le
+# village n'exporte son terroir que tant qu'il est debout (brûlé : plus de caravane de terroir jusqu'à la réparation).
+# Plan : (bâtiment, luxe, nombre par matin).
+TERROIR = {
+    "Kweebec_Oak": ("Potager", "Plant_Fruit_Azure", 2),
+    "Trork_Camp": ("Piege", "Ingredient_Leather_Heavy", 2),
+    "Feran_Oasis": ("Entree_Oasis", "Ingredient_Spices", 2),
+    "Renonce_Givre": ("Bergerie_Du_Givre", "Food_Cheese", 2),
+    "Slothian_Monastere": ("Etal_Des_Cendres", "Ingredient_Crystal_Purple", 2),
+}
+
+
 # Verrouillage par l'accès aux ressources (Kevin, 17 novembre 2026 ; doc des routes commerciales, « Propositions ») : le
 # village doit disposer de la ressource, par une route commerciale (accès) ou sa propre production
 # (world/TradeAccess.available). Spécialité : une des ressources suffit ; sans elle on ne la choisit pas, et si l'accès se
@@ -586,7 +614,9 @@ def requires(layout_id, project):
     """Exigences d'accès du projet (dict Items/Luxuries/Routes, vide sans exigence)."""
     out = dict(PROJECT_REQUIRES.get(project["id"], {}))
     if project.get("category") == "Artisanat" and not project.get("legacy"):
-        out["Items"] = out.get("Items", []) + ARTISAN_REQUIRES[layout_id]
+        craft = CRAFTS.get((layout_id, project["id"]))
+        # Atelier de luxe : le luxe importé qu'il transforme remplace le métal ou le cuir (CRAFTS).
+        out["Items"] = out.get("Items", []) + ([i for i, _ in craft[0]] if craft else ARTISAN_REQUIRES[layout_id])
     return out
 
 

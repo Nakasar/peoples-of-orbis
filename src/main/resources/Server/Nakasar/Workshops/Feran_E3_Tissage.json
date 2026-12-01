@@ -55,6 +55,18 @@
       ]
     }
   ],
+  "Craft": {
+    "Inputs": [
+      {
+        "ItemId": "Plant_Fruit_Azure",
+        "Quantity": 1
+      }
+    ],
+    "Output": {
+      "ItemId": "Ingredient_Bolt_Silk",
+      "Quantity": 1
+    }
+  },
   "Category": "Artisanat",
   "Inputs": [
     {
@@ -63,7 +75,7 @@
     }
   ],
   "Requires": [
-    "Ingredient_Bar_Iron"
+    "Plant_Fruit_Azure"
   ],
   "Specialties": [
     {
