@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   construction de son peuple qu'il met de côté (chantier du palier suivant, montée d'atelier prête, projet de terrain
  *   choisi par le conseil, avant-poste prévu) au rythme de {@link #days} jours par palier, plus les ressources du jour de
  *   ses ateliers quand ce sont des matériaux de son peuple. Jamais de luxe : les luxes viennent des routes.</li>
- *   <li><b>Essor</b> : {@link #essorPerDay} par jour, pour qu'un village seul passe les paliers en 6, 14 puis 30 jours de
+ *   <li><b>Essor</b> : {@link #essorPerDay} par jour, pour qu'un village seul passe les paliers en 20, 55 puis 100 jours de
  *   jeu (Kevin). Les demandes des joueurs, les caravanes et les lieux-dits s'y ajoutent.</li>
  *   <li><b>Conseil du matin</b> : savoir-faire des ateliers qui tournent ({@value #KNOWLEDGE_PER_DAY} par jour),
  *   commande de maître tenue pour faite au bout de {@value #MASTER_DAYS} jours, montée lancée quand les matériaux sont
@@ -77,8 +77,11 @@ public final class Autonomy {
 
     private static final String KEY_ON = "autonomie";
 
-    /** Jours de jeu visés par palier sans joueur : 0 → 1, 1 → 2, 2 → 3 (Kevin, 22 novembre 2026). */
-    private static final int[] DAYS = {6, 14, 30};
+    /**
+     * Jours de jeu visés par palier sans joueur : 0 → 1, 1 → 2, 2 → 3. Kevin (1er décembre 2026) : ~175 jours jusqu'au
+     * bourg, environ une semaine réelle (un jour de jeu dure 48 minutes réelles).
+     */
+    private static final int[] DAYS = {20, 55, 100};
     /** Savoir-faire gagné par jour par un atelier qui tourne. */
     public static final int KNOWLEDGE_PER_DAY = 10;
     /** Jours d'attente de la commande de maître avant que le conseil la tienne pour faite. */
