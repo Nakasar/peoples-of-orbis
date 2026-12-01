@@ -114,10 +114,13 @@ public final class Raids {
     public static final int ABANDON_SECONDS = 90;
     /** Défaite si les gardes sont tous tombés et qu'un assaillant est à moins de cette distance du cœur. */
     public static final int HEART_REACH = 16;
-    /** Nuits minimales entre deux raids tirés au hasard. */
-    public static final int MIN_GAP = 2;
-    /** Chance d'un raid tiré au hasard chaque matin, par palier. */
-    static final double[] CHANCE = {0.10, 0.20, 0.30, 0.40};
+    /** Nuits minimales entre deux raids tirés au hasard (3 depuis l'équilibrage des peuples, décembre 2026). */
+    public static final int MIN_GAP = 3;
+    /**
+     * Chance d'un raid tiré au hasard chaque matin, par palier. Équilibrage des peuples (décembre 2026) : 8/15/20/25 %
+     * au lieu de 10/20/30/40 %, un raid tous les ~6 jours au bourg au lieu de ~4 (tools/simulate_economy.py).
+     */
+    static final double[] CHANCE = {0.08, 0.15, 0.20, 0.25};
     /** Gardes du village par palier (GDD, Villages vivants : 1, 2, 4, 6). */
     public static final int[] DEFENDERS = {1, 2, 4, 6};
     /** Pas de début de raid dans les deux dernières heures de la nuit (le bilan tomberait après l'aube). */
@@ -868,6 +871,7 @@ public final class Raids {
             }
         }
         village.raid().record(a.night, victory, a.total, killed, a.fallen, burnt);
+        dev.nakasar.hytale.peuples.world.Autonomy.raidSeen(world, village, a.night, victory);
         Message enemy = Message.translation(KEYS + "enemy." + village.people().id());
         for (PlayerRef p : world.getPlayerRefs()) {
             Ref<EntityStore> ref = p.getReference();

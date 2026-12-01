@@ -63,19 +63,22 @@ Quand la jauge d'essor est pleine et que le dépôt contient les matériaux du p
 Un village n'attend pas les joueurs pour grandir, il va seulement beaucoup moins vite. Chaque matin :
 
 - **Ses habitants récoltent** les matériaux de construction de leur peuple (troncs, pierre, viande, peaux, briques...) et les rangent au dépôt : ceux du prochain chantier, d'un agrandissement d'atelier, d'un projet de terrain ou d'un avant-poste prévu. Jamais de luxe : les luxes arrivent par les routes commerciales.
+- **Son bâtiment du terroir produit son luxe** dès le palier 1 (2 par matin, 8 au plus au dépôt), pour l'exporter : le Potager kweebec (fruits azur), le Piège trork (cuir épais), l'Entrée de l'oasis feran (épices), la Bergerie du givre renoncée (fromage), l'Étal des cendres slothian (cristaux pourpres). Brûlé, il ne produit plus jusqu'à sa réparation.
+- **Ses ateliers d'artisanat de luxe** transforment un luxe importé en un autre (voir [Le commerce](commerce.md#artisanat-de-luxe)).
 - **Son essor monte un peu.** Seul, un village passe du campement au hameau en 6 jours de jeu environ, au village en 14 jours, au bourg en 30 jours. Vos demandes, les caravanes et les lieux-dits le font aller bien plus vite.
 - **Son conseil répare** d'abord un bâtiment brûlé, dès que ses matériaux sont au dépôt (voir [Réparer un bâtiment brûlé](#réparer-un-bâtiment-brûlé)).
-- **Son conseil décide** : ses ateliers gagnent du savoir-faire tant qu'ils tournent, prennent leur niveau suivant quand les matériaux sont là, choisissent une spécialité ; ses terrains libres reçoivent un projet ; au bourg, il fonde jusqu'à 2 avant-postes ; il ouvre ses routes commerciales vers les partenaires qui ont le plus à échanger avec lui. Ses choix suivent ses besoins, ceux qu'il a appris des voyageurs et ceux de ses partenaires.
+- **Son conseil décide** : ses ateliers gagnent du savoir-faire tant qu'ils tournent, prennent leur niveau suivant quand les matériaux sont là, choisissent une spécialité ; ses terrains libres reçoivent un projet ; au bourg, il fonde jusqu'à 2 avant-postes ; il ouvre ses routes commerciales vers les partenaires qui ont le plus à échanger avec lui, d'abord ceux qui lui apportent un luxe qui lui manque. Ses choix suivent ses besoins, ceux qu'il a appris des voyageurs et ceux de ses partenaires.
+- **Un village menacé se défend** : après une défaite ou deux raids en 10 jours, son conseil choisit d'abord une spécialité de garde pour ses ateliers et bâtit la Caserne sur son prochain terrain libre.
 
 Vous gardez toujours la main : une spécialité ou un projet de terrain attend 3 jours votre choix avant que le conseil ne décide, une commande de maître attend 5 jours, et le conseil ne défait jamais un choix de joueur. Ses décisions s'inscrivent au registre de l'onglet Commerce.
 
 ## Les raids
 
-Une nuit, les ennemis du peuple marchent sur le village : après avoir gagné un palier, au tirage du matin (10 à 40 % selon le palier), ou pour une demande de défense. Le raid commence quand un joueur est à moins de 80 blocs du cœur. Sur un serveur allumé sans personne autour, il peut aussi se jouer sans vous : les gardes se défendent seuls (voir [Le monde vivant](monde-vivant.md)).
+Une nuit, les ennemis du peuple marchent sur le village : après avoir gagné un palier, au tirage du matin (8 à 25 % selon le palier, jamais deux nuits sur trois), ou pour une demande de défense. Le raid commence quand un joueur est à moins de 80 blocs du cœur. Sur un serveur allumé sans personne autour, il peut aussi se jouer sans vous : les gardes se défendent seuls (voir [Le monde vivant](monde-vivant.md)).
 
 1. **Annonce, 1 minute** : un titre donne la direction du camp ennemi, les gardes du village se postent autour du cœur.
 2. **Assaut, 5 minutes au plus** : 5, 7, 9 ou 12 assaillants marchent sur le cœur, selon le palier de l'assaillant. Chez les Kweebecs, c'est le camp trork le plus proche qui envoie le raid : un petit camp n'envoie qu'une petite bande, même contre un grand village. Contre les Scaraks, le culte ou le Vide, la vague suit le palier du village.
-3. **Bilan** : victoire (tous abattus) : +30 d'essor, +50 de réputation et des faveurs pour chaque joueur présent, et un **trophée** pour ceux qui ont abattu un assaillant. Défaite : un bâtiment brûle, mais le village **garde son palier**.
+3. **Bilan** : victoire (tous abattus) : +30 d'essor, +50 de réputation et des faveurs pour chaque joueur présent, et un **trophée** pour ceux qui ont abattu un assaillant. Défaite : un bâtiment brûle (ou un atelier perd un niveau, sans perdre son savoir-faire), mais le village **garde son palier**.
 
 ## Réparer un bâtiment brûlé
 

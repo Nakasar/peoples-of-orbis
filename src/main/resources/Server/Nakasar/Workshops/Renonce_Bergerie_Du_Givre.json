@@ -55,6 +55,10 @@
       ]
     }
   ],
+  "Terroir": {
+    "ItemId": "Food_Cheese",
+    "Quantity": 2
+  },
   "Livestock": [
     "Tamed_Mouflon",
     "Tamed_Mouflon_Lamb"

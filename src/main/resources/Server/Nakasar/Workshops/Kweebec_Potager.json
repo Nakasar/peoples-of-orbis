@@ -56,6 +56,10 @@
       ]
     }
   ],
+  "Terroir": {
+    "ItemId": "Plant_Fruit_Azure",
+    "Quantity": 2
+  },
   "Specialties": [
     {
       "Id": "Maraicher",

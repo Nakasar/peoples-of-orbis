@@ -64,8 +64,9 @@ public final class RaidLosses {
             int level = ws.level() - 1;
             ws.clearUpgrade();
             ws.setLevel(level);
-            ws.setKnowledge(0);
-            ws.setMasterDone(false);
+            // Le savoir-faire reste acquis (équilibrage des peuples) : le niveau perdu se rebâtit sans tout réapprendre.
+            ws.setKnowledge(Workshops.threshold(level));
+            ws.setMasterDone(true);
             Workshops.draw(store, village, w, ws, true);
             Message name = Message.translation(w.nameKey());
             Chantiers.announce(world, village, Message.translation(Population.KEYS + "raid.levelLost").param("village", village.name())

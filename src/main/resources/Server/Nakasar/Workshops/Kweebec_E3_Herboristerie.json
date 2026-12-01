@@ -56,6 +56,18 @@
       ]
     }
   ],
+  "Craft": {
+    "Inputs": [
+      {
+        "ItemId": "Ingredient_Spices",
+        "Quantity": 1
+      }
+    ],
+    "Output": {
+      "ItemId": "Food_Pie_Apple",
+      "Quantity": 2
+    }
+  },
   "Category": "Artisanat",
   "Inputs": [
     {
@@ -68,7 +80,7 @@
     }
   ],
   "Requires": [
-    "Ingredient_Leather_Medium"
+    "Ingredient_Spices"
   ],
   "Specialties": [
     {

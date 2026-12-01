@@ -16,7 +16,8 @@ import java.util.Map;
 /**
  * Ce qu'un village peut exporter (routes commerciales, Kevin, 16 novembre 2026) : sa propre production, quelle que soit
  * la ressource. Sources : les lots et livraisons de ses avant-postes debout, les spécialités de ses ateliers au niveau
- * II et plus, le tribut des lieux-dits qu'il tient, le luxe de son terroir dès le palier 1 ({@link TradeAccess#TERROIR_EXPORT}), et la réexportation de toute
+ * II et plus, le tribut des lieux-dits qu'il tient, le luxe de son terroir dès le palier 1 ({@link TradeAccess#TERROIR_EXPORT})
+ * tant que son bâtiment du terroir est debout, la production de ses ateliers de luxe nourris d'un luxe importé, et la réexportation de toute
  * ressource importée par une autre route active. Un lieu-dit exporte ce que vend son bâtiment de métier.
  */
 public final class TradeCatalogue {
@@ -65,8 +66,22 @@ public final class TradeCatalogue {
             return out;
         }
         TradeGoods.Luxury own = TradeGoods.terroir(v.people());
-        if (own != null && v.tier() >= TradeAccess.TERROIR_EXPORT) {
+        if (own != null && v.tier() >= TradeAccess.TERROIR_EXPORT && terroirStanding(v)) {
             out.put(own.item(), Source.TERROIR);
+        }
+        // Artisanat de luxe : la production de l'atelier, tant que le village a accès au luxe importé qu'il transforme.
+        for (Workshop w : dev.nakasar.hytale.peuples.workshop.Workshops.opened(v)) {
+            Workshop.Craft c = w.craft();
+            if (c == null || !dev.nakasar.hytale.peuples.workshop.Inputs.running(v, w)) {
+                continue;
+            }
+            boolean fed = true;
+            for (VillageLayout.Material m : c.inputs()) {
+                fed &= TradeAccess.has(world, v, m.itemId(), day);
+            }
+            if (fed) {
+                out.putIfAbsent(c.output().itemId(), Source.WORKSHOP);
+            }
         }
         for (AnnexState a : v.annexes()) {
             Workshop w = a.built() ? Workshop.get(a.id()) : null;
@@ -105,6 +120,24 @@ public final class TradeCatalogue {
         }
         filter(out, v);
         return out;
+    }
+
+    /**
+     * Le bâtiment du terroir du village est debout et ouvert (Kevin, 1er décembre 2026) : brûlé par un raid, plus de
+     * caravane de terroir jusqu'à sa réparation. Un plan sans bâtiment du terroir garde l'ancien terroir sans bâtiment.
+     */
+    public static boolean terroirStanding(Village v) {
+        boolean any = false;
+        for (Workshop w : Workshop.forLayout(v.layout())) {
+            if (w.terroir() == null) {
+                continue;
+            }
+            any = true;
+            if (dev.nakasar.hytale.peuples.workshop.Workshops.open(v, w)) {
+                return true;
+            }
+        }
+        return !any;
     }
 
     private static void filter(Map<String, Source> out, Village v) {

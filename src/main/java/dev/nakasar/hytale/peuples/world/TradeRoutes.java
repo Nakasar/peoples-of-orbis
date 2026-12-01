@@ -644,7 +644,7 @@ public final class TradeRoutes {
             }
             save(world, r);
         }
-        council(world, day, random);
+        council(world, store, day, random);
     }
 
     /** Relation tombée au rang de rival (villages), ou embargo (lieu-dit). */
@@ -669,7 +669,7 @@ public final class TradeRoutes {
      * qu'il a un besoin, {@value Autonomy#ROUTES_PER_VILLAGE} routes autonomes au plus par village au lieu du plafond du
      * monde, et vers le partenaire qui a le plus à échanger avec lui (puis le plus ami).
      */
-    private static void council(World world, long day, Random random) {
+    private static void council(World world, Store<EntityStore> store, long day, Random random) {
         boolean autonomy = Autonomy.on(world);
         int autos = 0;
         Map<String, Integer> perVillage = new HashMap<>();
@@ -686,7 +686,24 @@ public final class TradeRoutes {
             if (!autonomy && autos >= AUTO_MAX) {
                 return;
             }
-            if (v.isHamlet() || used(world, v) >= slots(world, v, day)) {
+            if (v.isHamlet()) {
+                continue;
+            }
+            // Équilibrage (Kevin, 1er décembre 2026) : à qui il manque un luxe pour son palier suivant cherche une route
+            // qui le lui apporte ; places pleines, il ferme d'abord une route autonome qui ne lui apporte rien de neuf.
+            boolean lacking = autonomy && needsLuxury(world, v, day);
+            if (lacking && (used(world, v) >= slots(world, v, day) || perVillage.getOrDefault(v.id(), 0) >= Autonomy.ROUTES_PER_VILLAGE)) {
+                Route useless = redundant(world, v, day);
+                if (useless != null) {
+                    drop(world, store, useless, "redundant");
+                    if (useless.auto) {
+                        perVillage.merge(useless.a, -1, Integer::sum);
+                        perVillage.merge(useless.b, -1, Integer::sum);
+                        autos--;
+                    }
+                }
+            }
+            if (used(world, v) >= slots(world, v, day)) {
                 continue;
             }
             if (autonomy) {
@@ -701,14 +718,20 @@ public final class TradeRoutes {
             Village bestOther = null;
             int bestCases = 0;
             int bestRelation = Integer.MIN_VALUE;
-            for (Village o : candidates(world, v)) {
+            List<Village> partners = new ArrayList<>(candidates(world, v));
+            if (autonomy) {
+                partners.addAll(farCandidates(world, v, partners, day));
+            }
+            for (Village o : partners) {
+                // Plafond de routes autonomes du partenaire, levé pour un village à qui il manque un luxe (ses places,
+                // selon son palier, restent la limite).
                 if (used(world, o) >= slots(world, o, day)
-                        || autonomy && !o.isHamlet() && perVillage.getOrDefault(o.id(), 0) >= Autonomy.ROUTES_PER_VILLAGE) {
+                        || autonomy && !lacking && !o.isHamlet() && perVillage.getOrDefault(o.id(), 0) >= Autonomy.ROUTES_PER_VILLAGE) {
                     continue;
                 }
                 Route trial = new Route(v.id(), o.id());
                 autoCases(world, trial, v, o, day);
-                if (trial.exportsA.isEmpty()) {
+                if (trial.exportsA.isEmpty() && trial.exportsB.isEmpty()) {
                     continue; // rien à échanger : pas de route morte qui occuperait les places
                 }
                 if (!autonomy) {
@@ -716,7 +739,8 @@ public final class TradeRoutes {
                     bestOther = o;
                     break;
                 }
-                int cases = trial.exportsA.size() + trial.exportsB.size();
+                // Un luxe qui lui manque compte avant tout le reste (les cases communes ne font pas monter de palier).
+                int cases = trial.exportsA.size() + trial.exportsB.size() + (bringsLacking(world, v, trial.importsOf(v.id()), day) ? 100 : 0);
                 int relation = o.isHamlet() ? 0 : Relations.value(world, v, o);
                 if (cases > bestCases || cases == bestCases && relation > bestRelation) {
                     best = trial;
@@ -725,8 +749,8 @@ public final class TradeRoutes {
                     bestRelation = relation;
                 }
             }
-            if (best == null) {
-                continue;
+            if (best == null || lacking && bestCases < 100) {
+                continue; // rien de ce qui lui manque : la place reste libre pour une route utile
             }
             Route r = create(world, v, bestOther, true, day);
             r.exportsA.addAll(best.exportsA);
@@ -736,6 +760,97 @@ public final class TradeRoutes {
             perVillage.merge(v.id(), 1, Integer::sum);
             perVillage.merge(bestOther.id(), 1, Integer::sum);
         }
+    }
+
+    /** Partenaires au long cours examinés au plus (villages d'autres peuples hors de portée des liaisons). */
+    public static final int FAR_PARTNERS = 12;
+
+    /** Il manque au village un luxe pour le chantier de son palier suivant (TradeNeeds, raison LUXURY). */
+    static boolean needsLuxury(World world, Village v, long day) {
+        return !v.isHamlet() && v.tier() < dev.nakasar.hytale.peuples.village.Tiers.MAX
+                && TradeAccess.missingFor(world, v, v.tier() + 1, day) > 0;
+    }
+
+    /** Parmi ces marchandises, un luxe que le village n'a pas (ni accès, ni terroir) et qu'il peut recevoir. */
+    static boolean bringsLacking(World world, Village v, List<String> items, long day) {
+        TradeGoods.Luxury own = TradeGoods.terroir(v.people());
+        for (String item : items) {
+            if (TradeGoods.isLuxury(item) && (own == null || !own.item().equals(item)) && TradeGoods.allowed(v.people(), item)
+                    && !TradeAccess.has(world, v, item, day)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Partenaires au long cours (Kevin, 1er décembre 2026 : « le monde doit pouvoir progresser sans le joueur ») : chaque
+     * peuple vit dans sa zone, souvent à plus de {@value Links#MAX_LENGTH} blocs des autres, et ses lieux-dits n'offrent
+     * que les épices des comptoirs. Quand aucun village d'un autre peuple à portée (place libre) ne peut lui apporter un
+     * luxe qui lui manque, le village cherche les villages des autres peuples non rivaux, du plus proche au plus loin
+     * ({@value #FAR_PARTNERS} au plus). La caravane marche le long trajet comme les autres (world/TradeCaravans).
+     */
+    static List<Village> farCandidates(World world, Village v, List<Village> near, long day) {
+        List<Village> out = new ArrayList<>();
+        if (v.isHamlet()) {
+            return out;
+        }
+        for (Village o : near) {
+            if (!o.isHamlet() && o.people() != v.people() && used(world, o) < slots(world, o, day)
+                    && bringsLacking(world, v, new ArrayList<>(TradeCatalogue.of(world, o, null, day).keySet()), day)) {
+                return out;
+            }
+        }
+        for (Village o : Villages.registry(world).all()) {
+            if (o == v || o.isHamlet() || o.people() == v.people() || near.contains(o) || between(world, v, o) != null
+                    || Relations.value(world, v, o) <= Relations.RIVAL) {
+                continue;
+            }
+            out.add(o);
+        }
+        out.sort((x, y) -> Double.compare(distance(v, x), distance(v, y)));
+        return out.size() > FAR_PARTNERS ? new ArrayList<>(out.subList(0, FAR_PARTNERS)) : out;
+    }
+
+    /**
+     * Route autonome du village qui ne lui apporte aucun luxe qu'une autre de ses routes ne lui apporte déjà, et dont
+     * l'autre bout ne dépend pas non plus (ce qu'il en reçoit lui vient aussi d'ailleurs) ; null s'il n'y en a pas.
+     */
+    static Route redundant(World world, Village v, long day) {
+        List<Route> mine = of(world, v);
+        for (Route r : mine) {
+            if (!r.auto) {
+                continue; // une route ouverte par un joueur n'est jamais fermée par le conseil
+            }
+            Set<String> elsewhere = new LinkedHashSet<>();
+            for (Route o : mine) {
+                if (o != r) {
+                    elsewhere.addAll(o.importsOf(v.id()));
+                }
+            }
+            boolean useful = false;
+            for (String item : r.importsOf(v.id())) {
+                useful |= TradeGoods.isLuxury(item) && !elsewhere.contains(item);
+            }
+            Village other = village(world, r.other(v.id()));
+            if (useful || other == null) {
+                continue;
+            }
+            Set<String> otherElsewhere = new LinkedHashSet<>();
+            for (Route o : of(world, other)) {
+                if (!o.key.equals(r.key)) {
+                    otherElsewhere.addAll(o.importsOf(other.id()));
+                }
+            }
+            boolean needed = false;
+            for (String item : r.importsOf(other.id())) {
+                needed |= TradeGoods.isLuxury(item) && !otherElsewhere.contains(item);
+            }
+            if (!needed) {
+                return r;
+            }
+        }
+        return null;
     }
 
     /**
@@ -805,7 +920,7 @@ public final class TradeRoutes {
     // ---- Livraisons ----
 
     /** Livre au dépôt de `v` ; ce qui ne rentre pas (ou tout, dépôt non chargé) attend dans la boîte du village. */
-    static void deliver(World world, Village v, List<ItemStack> goods) {
+    public static void deliver(World world, Village v, List<ItemStack> goods) {
         ItemContainer chest = Villages.depositChest(world, v);
         Map<String, Integer> left = inbox(world, v);
         for (ItemStack s : goods) {

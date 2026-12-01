@@ -102,6 +102,32 @@ public final class Workshop implements JsonAssetWithMap<String, DefaultAssetMap<
     }
 
     /**
+     * Artisanat de luxe (Kevin, 1er décembre 2026) : chaque matin, l'atelier transforme un luxe importé ({@code Inputs},
+     * pris au dépôt) en sa production ({@code Output}, multipliée par le niveau), qu'il exporte par les routes
+     * commerciales tant que le village a accès au luxe importé (workshop/Inputs, world/TradeCatalogue).
+     */
+    public static final class Craft {
+        public static final BuilderCodec<Craft> CODEC = BuilderCodec.builder(Craft.class, Craft::new)
+                .append(new KeyedCodec<>("Inputs", new ArrayCodec<>(VillageLayout.Material.CODEC, VillageLayout.Material[]::new)),
+                        (c, v) -> c.inputs = v == null ? new VillageLayout.Material[0] : v, c -> c.inputs).add()
+                .append(new KeyedCodec<>("Output", VillageLayout.Material.CODEC), (c, v) -> c.output = v, c -> c.output).add()
+                .build();
+
+        VillageLayout.Material[] inputs = new VillageLayout.Material[0];
+        VillageLayout.Material output;
+
+        /** Luxes importés pris chaque matin. */
+        public VillageLayout.Material[] inputs() {
+            return inputs;
+        }
+
+        /** Production du matin au niveau I (× niveau). */
+        public VillageLayout.Material output() {
+            return output;
+        }
+    }
+
+    /**
      * Un avant-poste de métier (ferme, mine, scierie...) : un bâtiment de métier isolé, hors du plan du village, posé
      * là où un joueur pose sa fondation. Coordonnées locales au plan de rotation 0, relatives à la fondation (le joueur
      * se tenait au sud de la fondation, le bâtiment est au nord) ; le Java les tourne selon la rotation de la pose.
@@ -410,6 +436,13 @@ public final class Workshop implements JsonAssetWithMap<String, DefaultAssetMap<
                     (w, v) -> w.inputs = v == null ? new VillageLayout.Material[0] : v, w -> w.inputs)
             .documentation("Atelier : objets pris au dépôt chaque matin (× niveau) ; sans eux, l'atelier est à l'arrêt ce jour-là.")
             .add()
+            .append(new KeyedCodec<>("Craft", Craft.CODEC), (w, v) -> w.craft = v != null && v.output != null ? v : null, w -> w.craft)
+            .documentation("Atelier de luxe : luxe importé transformé chaque matin en une production exportée (workshop/Inputs).")
+            .add()
+            .append(new KeyedCodec<>("Terroir", VillageLayout.Material.CODEC), (w, v) -> w.terroir = v, w -> w.terroir)
+            .documentation("Bâtiment du terroir : luxe du peuple versé au dépôt chaque matin dès le palier 1 ; le village exporte son"
+                    + " terroir tant qu'il est debout (world/TradeCatalogue).")
+            .add()
             .append(new KeyedCodec<>("Requires", Codec.STRING_ARRAY), (w, v) -> w.requires = v == null ? new String[0] : v, w -> w.requires)
             .documentation("Projet de terrain : ressources dont le village doit disposer (toutes) pour le choisir (accès ou production).")
             .add()
@@ -450,6 +483,8 @@ public final class Workshop implements JsonAssetWithMap<String, DefaultAssetMap<
     String category;
     boolean legacy;
     VillageLayout.Material[] inputs = new VillageLayout.Material[0];
+    Craft craft;
+    VillageLayout.Material terroir;
     String[] requires = new String[0];
     int requiresLuxuries;
     int requiresRoutes;
@@ -550,6 +585,16 @@ public final class Workshop implements JsonAssetWithMap<String, DefaultAssetMap<
     /** Objets consommés chaque matin par niveau (atelier), vide sinon. */
     public VillageLayout.Material[] inputs() {
         return inputs;
+    }
+
+    /** Artisanat de luxe de l'atelier, ou null. */
+    public Craft craft() {
+        return craft;
+    }
+
+    /** Luxe du terroir versé chaque matin par ce bâtiment du plan, ou null. */
+    public VillageLayout.Material terroir() {
+        return terroir;
     }
 
     /** Places de l'ouvrage de type `type` du peuple, par place croissante (une seule pour la production). */

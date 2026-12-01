@@ -43,7 +43,8 @@ Toute ressource s'échange, pas seulement les luxes. Cliquez sur une case **Envo
 - les lots et livraisons de ses [avant-postes de métier](avant-postes-de-metier.md) ;
 - les spécialités de ses ateliers au niveau II et plus ;
 - le tribut des lieux-dits qu'il tient ;
-- le luxe de son terroir, dès le palier 1 ;
+- le luxe de son terroir, dès le palier 1, tant que son bâtiment du terroir est debout ;
+- ce que font ses ateliers d'artisanat de luxe ;
 - tout ce qu'il importe déjà par une autre route (réexportation).
 
 Les Kweebecs n'échangent aucun métal.
@@ -68,6 +69,24 @@ Neuf ressources sont des **luxes** :
 | Or, soie, poisson rare, tartes | aucun peuple |
 
 Un luxe compte tant que le village y a accès ; celui de son terroir compte pour lui dès le palier 2 (il l'exporte dès le palier 1, ce qui permet au premier village d'un monde de trouver son luxe). Il en faut **1** pour le chantier du palier 2, **3** pour celui du palier 3 et **4** pour qu'un colon vienne. Chaque luxe en plus donne **+5 % d'essor** (+25 % au plus). Un village ne perd jamais son palier faute de luxes.
+
+## Artisanat de luxe
+
+Chaque peuple a un projet d'artisanat (terrains E1 à E3) qui transforme chaque matin un luxe importé en un luxe sans terroir, que le village peut exporter à son tour :
+
+| Peuple | Atelier | Consomme | Produit |
+|---|---|---|---|
+| Kweebecs | Herboristerie | 1 épices | 2 tartes aux pommes |
+| Trorks | Forge de guerre | 1 cristaux pourpres | 1 lingot d'or |
+| Feran | Tissage | 1 fruits azur | 1 rouleau de soie |
+| Renoncés | Fumoir | 1 épices | 2 poissons rares |
+| Slothians | Taillerie | 1 cuir épais | 1 lingot d'or |
+
+La production est multipliée par le niveau de l'atelier, jusqu'à 4 matins de production d'avance au dépôt. Il faut d'abord recevoir le luxe consommé pour bâtir l'atelier ; le conseil le choisit dès qu'il le reçoit.
+
+## Routes au long cours
+
+Un village qui manque d'un luxe et ne trouve aucun partenaire utile à portée (2 400 blocs) ouvre une route au long cours vers un village d'un autre peuple, le plus proche d'abord, hors rivaux. Le conseil ferme une route qui ne lui apporte plus rien de neuf pour en ouvrir une plus utile.
 
 Deux luxes posés au dépôt prolongent l'accès de 3 jours quand il touche à sa fin. Les demandes **Luxe d'ailleurs** du tableau (à partir du palier 2) vous demandent un luxe qui manque au village : une fois remplie, le village y a accès 3 jours.
 

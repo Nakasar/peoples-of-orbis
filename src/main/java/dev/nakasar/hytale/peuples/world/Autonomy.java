@@ -503,7 +503,15 @@ public final class Autonomy {
         if (valid.isEmpty()) {
             return;
         }
-        Workshop.Specialty chosen = null;
+        Workshop.Specialty chosen = threatened(world, v, day) ? defensive(valid) : null;
+        if (chosen != null) {
+            ws.setSpecialty(chosen.id());
+            Workshops.draw(store, v, w, ws, true);
+            Livestock.changed(store, v, w);
+            note(world, v, Message.translation(KEYS + "defense").param("village", v.name())
+                    .param("building", Message.translation(chosen.nameKey())), null);
+            return;
+        }
         for (Set<String> wanted : wanted(world, v)) {
             for (Workshop.Specialty s : valid) {
                 for (String item : wanted) {
@@ -594,8 +602,29 @@ public final class Autonomy {
             if (valid.isEmpty()) {
                 continue;
             }
+            // Équilibrage des peuples : un village souvent attaqué bâtit d'abord sa Caserne ; sinon un artisanat de luxe
+            // dont il reçoit déjà les matières (il transforme un luxe importé en un autre, exportable).
             VillageLayout.Building chosen = null;
-            for (Set<String> wanted : wanted(world, v)) {
+            boolean defense = false;
+            if (threatened(world, v, day)) {
+                for (VillageLayout.Building b : valid) {
+                    if (Projects.DEFENSE.equals(Plots.category(v, b.id()))) {
+                        chosen = b;
+                        defense = true;
+                        break;
+                    }
+                }
+            }
+            if (chosen == null) {
+                for (VillageLayout.Building b : valid) {
+                    Workshop w = Plots.workshop(v, b.id());
+                    if (w != null && w.craft() != null && crafts(world, v, w.craft(), day)) {
+                        chosen = b;
+                        break;
+                    }
+                }
+            }
+            for (Set<String> wanted : chosen != null ? List.<Set<String>>of() : wanted(world, v)) {
                 for (VillageLayout.Building b : valid) {
                     Workshop w = Plots.workshop(v, b.id());
                     for (String item : wanted) {
@@ -619,10 +648,94 @@ public final class Autonomy {
             put(world, "P:" + key, chosen.id());
             put(world, "PL:" + v.id(), Long.toString(day));
             put(world, "O:" + key, null);
-            note(world, v, Message.translation(KEYS + "plot").param("village", v.name()).param("plot", plot.id())
-                    .param("building", Message.translation(Chantiers.buildingKey(chosen.id()))), null);
+            Message building = Message.translation(Chantiers.buildingKey(chosen.id()));
+            note(world, v, defense ? Message.translation(KEYS + "defense").param("village", v.name()).param("building", building)
+                    : Message.translation(KEYS + "plot").param("village", v.name()).param("plot", plot.id()).param("building", building), null);
             return; // un terrain par jour
         }
+    }
+
+    // ---- Défense (équilibrage des peuples) ----
+
+    /** Raids retenus pour juger d'une menace : ceux des {@value #THREAT_DAYS} derniers jours. */
+    public static final int THREAT_DAYS = 10;
+    /** Raids récents qui suffisent à rendre le village menacé (une seule défaite suffit aussi). */
+    public static final int THREAT_RAIDS = 2;
+    private static final String RAIDS = "RH:";
+
+    /** Note un raid résolu (joué ou non) : jour et issue, gardés {@value #THREAT_DAYS} jours. */
+    public static void raidSeen(World world, Village v, long day, boolean won) {
+        StringBuilder sb = new StringBuilder();
+        for (long[] r : raids(world, v, day)) {
+            sb.append(r[0]).append(r[1] == 1 ? 'w' : 'l').append(',');
+        }
+        sb.append(day).append(won ? 'w' : 'l');
+        put(world, RAIDS + v.id(), sb.toString());
+    }
+
+    /** Raids récents du village : {jour, 1 gagné / 0 perdu}. */
+    static List<long[]> raids(World world, Village v, long day) {
+        List<long[]> out = new ArrayList<>();
+        String s = get(world, RAIDS + v.id());
+        if (s == null || s.isEmpty()) {
+            return out;
+        }
+        for (String part : s.split(",")) {
+            if (part.length() < 2) {
+                continue;
+            }
+            try {
+                long d = Long.parseLong(part.substring(0, part.length() - 1));
+                if (day - d <= THREAT_DAYS) {
+                    out.add(new long[] {d, part.endsWith("w") ? 1 : 0});
+                }
+            } catch (NumberFormatException ignored) {
+                // entrée abîmée : oubliée
+            }
+        }
+        return out;
+    }
+
+    /** Village menacé : une défaite ou {@value #THREAT_RAIDS} raids pendant les {@value #THREAT_DAYS} derniers jours. */
+    public static boolean threatened(World world, Village v, long day) {
+        List<long[]> recent = raids(world, v, day);
+        if (recent.size() >= THREAT_RAIDS) {
+            return true;
+        }
+        for (long[] r : recent) {
+            if (r[1] == 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** La spécialité qui défend le mieux (gardes, gardes postés, santé des gardes), ou null si aucune ne défend. */
+    static Workshop.Specialty defensive(List<Workshop.Specialty> valid) {
+        Workshop.Specialty best = null;
+        double score = 0;
+        for (Workshop.Specialty s : valid) {
+            Workshop.Raid raid = s.raid();
+            if (raid == null) {
+                continue;
+            }
+            double v = raid.guards() + raid.posted() + (raid.health() - 1) * 4;
+            if (v > score) {
+                score = v;
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    /** Le village reçoit (ou produit) toutes les matières de cet artisanat. */
+    static boolean crafts(World world, Village v, Workshop.Craft craft, long day) {
+        for (VillageLayout.Material m : craft.inputs()) {
+            if (!TradeAccess.has(world, v, m.itemId(), day)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Avant-postes fondés seuls par le conseil, ruines comprises (le plafond tient même s'ils sont détruits). */

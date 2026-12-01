@@ -9431,3 +9431,6 @@ world.autonomy.plan.annex = The council plans to found {building}.
 world.autonomy.plan.plot = Plot {plot} reserved by the council for {building}.
 annex.startedByVillage = The council of {village} laid the foundation: {building}. Works for {hours} h.
 # ---- Fin des villages autonomes ----
+# ---- Équilibrage des peuples ----
+world.trade.redundant = The route between {a} and {b} brings them nothing new anymore: the council closes it to open a more useful one.
+world.autonomy.defense = Too many raids: the council of {village} strengthens its defence ({building}).
