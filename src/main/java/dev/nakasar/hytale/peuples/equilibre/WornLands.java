@@ -41,6 +41,8 @@ public final class WornLands {
     /** Blocs d'un arbre abattus au plus, et rayon autour du tronc. */
     static final int TREE_MAX = 900;
     static final int TREE_RADIUS = 8;
+    /** Feuilles qu'il faut au moins pour reconnaître un arbre naturel. */
+    static final int MIN_LEAVES = 8;
     static final String FALLBACK_SAPLING = "Plant_Sapling_Oak";
 
     private WornLands() {
@@ -113,7 +115,7 @@ public final class WornLands {
             }
             int removed = clear(chunks, x, ground + 2, z, kind);
             if (removed <= 0) {
-                continue; // une souche seule : déjà abattu
+                continue; // une souche seule (déjà abattu), ou pas un arbre naturel
             }
             s.stumps = EquilibreState.with(s.stumps, x + "," + (ground + 1) + "," + z + "," + kind);
             if (s.stumps.length > 64) {
@@ -167,6 +169,18 @@ public final class WornLands {
                     }
                 }
             }
+        }
+        // Un arbre naturel porte son feuillage ; des rondins sans feuilles (cabane, palissade d'un joueur) ou un ensemble
+        // trop grand ne sont jamais abattus.
+        int leaves = 0;
+        for (int[] c : tree) {
+            String n = Blocks.name(chunks, c[0], c[1], c[2]);
+            if (n != null && n.startsWith("Plant_Leaves_")) {
+                leaves++;
+            }
+        }
+        if (leaves < MIN_LEAVES || tree.size() >= TREE_MAX) {
+            return 0;
         }
         for (int[] c : tree) {
             Blocks.set(chunks, c[0], c[1], c[2], null, 0);

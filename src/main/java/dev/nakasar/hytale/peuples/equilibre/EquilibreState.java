@@ -79,6 +79,9 @@ public final class EquilibreState {
             .documentation("Villages liés par une alliance scellée par un joueur : leur relation ne descend plus sous Allié.")
             .add()
             .append(new KeyedCodec<>("Declines", Codec.INTEGER), (s, v) -> s.declines = v == null ? 0 : v, s -> s.declines).add()
+            .append(new KeyedCodec<>("EssorRest", Codec.DOUBLE), (s, v) -> s.essorRest = v == null ? 0 : v, s -> s.essorRest)
+            .documentation("Reste fractionnaire de l'essor seul (moitié d'essor entre 30 et 50 de prospérité).")
+            .add()
             .build();
 
     boolean measured;
@@ -110,6 +113,9 @@ public final class EquilibreState {
     String wonder;
     String[] allies = new String[0];
     int declines;
+    double essorRest;
+    /** Plafond naturel calculé au matin (pas sauvé), -1 : à calculer. */
+    int ceiling = -1;
 
     public EquilibreState() {
     }
@@ -145,6 +151,8 @@ public final class EquilibreState {
         c.wonder = wonder;
         c.allies = allies.clone();
         c.declines = declines;
+        c.essorRest = essorRest;
+        c.ceiling = ceiling;
         return c;
     }
 

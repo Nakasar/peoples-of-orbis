@@ -222,6 +222,18 @@ public final class Prosperity {
         return c;
     }
 
+    /**
+     * Plafond du matin (calculé par {@link #morning}, sinon maintenant) : lu par {@code Chantiers.blocker}, appelé à
+     * chaque passage de la vie du village, sans refaire le bilan des routes et des lieux-dits.
+     */
+    public static int cachedCeiling(World world, Village v) {
+        EquilibreState s = v.equilibre();
+        if (s.ceiling < 0) {
+            s.ceiling = ceiling(world, v);
+        }
+        return s.ceiling;
+    }
+
     /** Facteur de l'essor que le village gagne seul : 1 au-dessus de 50 de P, 0,5 de 30 à 50, 0 dessous ou conseil paralysé. */
     public static double essorFactor(Village v, long day) {
         EquilibreState s = v.equilibre();
@@ -229,6 +241,15 @@ public final class Prosperity {
             return 0;
         }
         return s.prosperity >= GROW_FULL ? 1 : s.prosperity >= GROW_HALF ? 0.5 : 0;
+    }
+
+    /** Essor entier du jour (le reste fractionnaire est gardé : la « moitié » vaut bien la moitié en moyenne). */
+    public static int essorToday(Village v, int perDay, long day) {
+        EquilibreState s = v.equilibre();
+        double due = perDay * essorFactor(v, day) + s.essorRest;
+        int whole = (int) Math.floor(due);
+        s.essorRest = due - whole;
+        return whole;
     }
 
     /** Savoir-faire gagné seul par les ateliers : moitié pendant une épidémie. */
@@ -318,8 +339,9 @@ public final class Prosperity {
             s.potential = Math.min(s.origin, s.potential + drift);
             s.wear -= s.potential - before;
         } else {
+            double before = s.potential;
             s.potential = Math.max(0, s.potential + drift);
-            s.wear -= drift;
+            s.wear += before - s.potential; // un site épuisé (0) ne perd plus d'arbres
         }
         while (s.wear >= 1.0 / TREES_PER_POINT) {
             s.wear -= 1.0 / TREES_PER_POINT;
@@ -338,6 +360,7 @@ public final class Prosperity {
         crises(world, store, v, s, day, random);
         s.prosperity = clamp(s.prosperity, 0, 100);
         decline(world, store, v, s, day);
+        s.ceiling = ceiling(world, v);
         // Ambition : le temps l'emplit lentement quand aucun joueur n'aide le village.
         if (!engaged(v, day)) {
             s.ambition += AMBITION_ALONE;
@@ -361,6 +384,7 @@ public final class Prosperity {
         s.origin = p.total() + PROJECT_POT * s.projects.length;
         s.potential = Math.max(0, s.origin - worn);
         s.measured = measured;
+        s.ceiling = -1;
     }
 
     /** Mesure le site quand le village est chargé (VillageLifeSystem), une fois. */
@@ -464,12 +488,17 @@ public final class Prosperity {
     // ---- Déclin ----
 
     private static void decline(World world, Store<EntityStore> store, Village v, EquilibreState s, long day) {
+        if (v.tier() < 2) {
+            s.low = 0; // le hameau est toujours permis : on ne descend jamais sous lui, et le compte repart à zéro
+            return;
+        }
         s.low = s.prosperity < DECLINE_P ? s.low + 1 : 0;
-        if (s.low < DECLINE_DAYS || v.tier() < 2) {
-            return; // le hameau est toujours permis : on ne descend jamais sous lui
+        if (s.low < DECLINE_DAYS || Chantiers.busy(v)) {
+            return; // chantier en train de s'ouvrir : le déclin attend demain
         }
         int lost = v.tier();
         if (v.chantier() != null) {
+            refund(world, v, v.chantier().tier());
             Chantiers.cancel(world, v);
         }
         Villages.setTier(v, lost - 1);
@@ -495,6 +524,20 @@ public final class Prosperity {
         Chantiers.announce(world, v, m, Message.translation(KEYS + "declineTitle"), NotificationStyle.Danger);
         TradeLog.add(world, v, TradeLog.Kind.COUNCIL, null, m);
         log("%s décline au palier %d (%d bâtiments désertés)", v.id(), lost - 1, deserted);
+    }
+
+    /** Rend au dépôt (boîte du village) les matériaux d'un chantier annulé par le déclin. */
+    private static void refund(World world, Village v, int tier) {
+        VillageLayout layout = Chantiers.layout(v);
+        VillageLayout.Chantier spec = layout == null ? null : layout.chantier(tier);
+        if (spec == null) {
+            return;
+        }
+        List<com.hypixel.hytale.server.core.inventory.ItemStack> stacks = new ArrayList<>();
+        for (VillageLayout.Material m : spec.materials()) {
+            stacks.add(new com.hypixel.hytale.server.core.inventory.ItemStack(m.itemId(), m.quantity()));
+        }
+        TradeRoutes.deliver(world, v, stacks);
     }
 
     // ---- Événements du jeu ----
@@ -527,16 +570,22 @@ public final class Prosperity {
         helped(v, Math.max(1, essor) / 4.0, 1, day);
     }
 
-    /** Le chantier du palier `target` s'ouvre : au-dessus du plafond, il coûte l'Ambition du choix. */
-    public static void chantierOpened(World world, Village v, int target) {
-        if (!applies(v) || target <= ceiling(world, v)) {
-            return;
+    /**
+     * Le chantier du palier `target` va s'ouvrir (pas en commande d'essai) : au-dessus du plafond, il coûte l'Ambition
+     * du choix, vérifiée à cet instant (joueur engagé, assez d'Ambition). Faux : il ne peut pas s'ouvrir.
+     */
+    public static boolean payOverCeiling(World world, Village v, int target, long day) {
+        if (!applies(v) || target <= cachedCeiling(world, v)) {
+            return true;
+        }
+        if (!mayExceed(v, day) || !spend(v, COST_TIER)) {
+            return false;
         }
         EquilibreState s = v.equilibre();
-        s.ambition = Math.max(0, s.ambition - COST_TIER);
         s.over++;
         TradeLog.add(world, v, TradeLog.Kind.COUNCIL, null, Message.translation(KEYS + "overCeiling").param("village", v.name())
                 .param("tier", Message.translation(Tiers.nameKey(target))));
+        return true;
     }
 
     /** Spécialité rare (troisième d'un bâtiment) : le conseil seul ne la prend pas, un joueur la paie en Ambition. */

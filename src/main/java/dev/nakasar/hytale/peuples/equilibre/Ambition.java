@@ -124,6 +124,7 @@ public final class Ambition {
         s.projects = EquilibreState.with(s.projects, p.id);
         s.origin += Prosperity.PROJECT_POT;
         s.potential += Prosperity.PROJECT_POT;
+        s.ceiling = -1; // le plafond est recalculé avec le nouveau Potentiel
         Message m = Message.translation(Prosperity.KEYS + (byPlayer ? "project.done" : "project.council")).param("village", v.name())
                 .param("project", Message.translation(p.nameKey())).param("value", Prosperity.PROJECT_POT);
         Chantiers.announce(world, v, m, Message.translation(p.nameKey()), NotificationStyle.Success);

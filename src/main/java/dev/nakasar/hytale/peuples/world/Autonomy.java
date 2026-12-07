@@ -227,7 +227,7 @@ public final class Autonomy {
             }
             if (v.tier() < Tiers.MAX) {
                 // Prospérité : essor plein au-dessus de 50, moitié de 30 à 50, arrêté dessous ou conseil paralysé.
-                int essor = (int) Math.round(essorPerDay(v.tier()) * dev.nakasar.hytale.peuples.equilibre.Prosperity.essorFactor(v, day));
+                int essor = dev.nakasar.hytale.peuples.equilibre.Prosperity.essorToday(v, essorPerDay(v.tier()), day);
                 if (essor > 0) {
                     Villages.addEssor(v, essor);
                 }
@@ -1129,6 +1129,12 @@ public final class Autonomy {
             return;
         }
         if (b != Chantiers.Block.NONE || target != v.tier() + 1) {
+            refundChantier(world, v, target);
+            return;
+        }
+        // Équilibre : au-dessus du plafond, le choix ambitieux se paie maintenant (joueur toujours engagé, Ambition là).
+        if (!dev.nakasar.hytale.peuples.equilibre.Prosperity.payOverCeiling(world, v, target,
+                dev.nakasar.hytale.peuples.request.GameClock.day(world.getEntityStore().getStore()))) {
             refundChantier(world, v, target);
             return;
         }

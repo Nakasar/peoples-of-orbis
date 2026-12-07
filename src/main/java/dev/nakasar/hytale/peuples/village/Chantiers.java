@@ -155,7 +155,7 @@ public final class Chantiers {
         if (dev.nakasar.hytale.peuples.equilibre.Prosperity.paralysed(village, today)) {
             return Block.PARALYSED;
         }
-        if (target > dev.nakasar.hytale.peuples.equilibre.Prosperity.ceiling(world, village)
+        if (target > dev.nakasar.hytale.peuples.equilibre.Prosperity.cachedCeiling(world, village)
                 && !dev.nakasar.hytale.peuples.equilibre.Prosperity.mayExceed(village, today)) {
             return Block.CEILING;
         }
@@ -184,6 +184,11 @@ public final class Chantiers {
         int target = village.tier() + 1;
         VillageLayout.Chantier spec = layout.chantier(target);
         List<VillageLayout.Building> buildings = pending(layout, village, target);
+        // Équilibre : au-dessus du plafond, le choix ambitieux coûte son Ambition (pas en commande d'essai).
+        if (!force && !dev.nakasar.hytale.peuples.equilibre.Prosperity.payOverCeiling(world, village, target,
+                dev.nakasar.hytale.peuples.request.GameClock.day(world.getEntityStore().getStore()))) {
+            return Block.CEILING;
+        }
         if (!force) {
             ItemContainer chest = Requests.depositContainer(world, village);
             for (VillageLayout.Material m : spec.materials()) {
@@ -207,8 +212,6 @@ public final class Chantiers {
     private static ChantierState open(World world, Village village, VillageLayout layout, int target, VillageLayout.Chantier spec,
                                       List<VillageLayout.Building> buildings) {
         Store<EntityStore> store = world.getEntityStore().getStore();
-        // Palier au-dessus du plafond naturel : le choix ambitieux coûte son Ambition (equilibre/Prosperity).
-        dev.nakasar.hytale.peuples.equilibre.Prosperity.chantierOpened(world, village, target);
         Terrain terrain = new Terrain(world);
         List<String> working = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
