@@ -130,6 +130,8 @@ public final class WorldLifeSystem extends TickingSystem<EntityStore> {
         HamletTrips.morning(world, store, random);
         Allegiance.morning(world, store, day, random);
         TradeAccess.morning(world, day);
+        // Équilibre (GDD « Plafonds ») : Potentiel, prospérité, crises, déclin, lieux-dits disputés, avant l'essor du jour.
+        dev.nakasar.hytale.peuples.equilibre.Prosperity.morning(world, store, day, random);
         // Villages qui grandissent seuls : récolte au dépôt et essor du jour, avant les besoins (Autonomy).
         Autonomy.harvest(world, store, day);
         // Besoins, nouvelles du Klops et engagements avant les routes : les cases des commandes sont posées avant les départs.

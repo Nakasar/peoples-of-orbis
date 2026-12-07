@@ -133,6 +133,14 @@ public final class Village {
             .append(new KeyedCodec<>("Population", PopulationState.CODEC), (v, p) -> v.population = p, v -> v.population)
             .documentation("Habitants nommés, lignées et chronique du village (population/Population).")
             .add()
+            .append(new KeyedCodec<>("Deserted", new ArrayCodec<>(Codec.STRING, String[]::new)),
+                    (v, a) -> v.deserted = a == null ? new String[0] : a, v -> v.deserted)
+            .documentation("Bâtiments désertés par un déclin (equilibre/Prosperity) : debout mais vides, rebâtis au prochain chantier.")
+            .add()
+            .append(new KeyedCodec<>("Equilibre", dev.nakasar.hytale.peuples.equilibre.EquilibreState.CODEC),
+                    (v, e) -> v.equilibre = e, v -> v.equilibre)
+            .documentation("Potentiel du site, prospérité, crises et ambition du village (equilibre/Prosperity).")
+            .add()
             .build();
 
     String id = "";
@@ -181,6 +189,8 @@ public final class Village {
     boolean settlerActive;
     String settlerOwner;
     PopulationState population;
+    String[] deserted = new String[0];
+    dev.nakasar.hytale.peuples.equilibre.EquilibreState equilibre;
 
     Village() {
     }
@@ -235,6 +245,8 @@ public final class Village {
         v.requestDay = requestDay;
         v.sites = sites.clone();
         v.burnt = burnt.clone();
+        v.deserted = deserted.clone();
+        v.equilibre = equilibre == null ? null : equilibre.copy();
         v.repairs = java.util.Arrays.stream(repairs).map(RepairState::copy).toArray(RepairState[]::new);
         v.chantier = chantier == null ? null : chantier.copy();
         v.raid = raid == null ? new RaidRecord() : raid.copy();
@@ -547,6 +559,7 @@ public final class Village {
     void unmarkBuilt(String buildingId) {
         built = without(built, buildingId);
         burnt = without(burnt, buildingId);
+        deserted = without(deserted, buildingId);
         removeRepair(buildingId);
         sites = java.util.Arrays.stream(sites).filter(s -> !s.id.equals(buildingId)).toArray(Site[]::new);
     }
@@ -674,6 +687,7 @@ public final class Village {
             built = grown;
         }
         burnt = without(burnt, buildingId);
+        deserted = without(deserted, buildingId);
     }
 
     /** Le bâtiment a brûlé : il reste compté comme collé (ses ruines sont là) mais plus debout. */
@@ -685,9 +699,35 @@ public final class Village {
         }
     }
 
-    /** Bâtiment debout : collé et pas brûlé. */
+    /** Bâtiment debout : collé, pas brûlé, pas déserté. */
     public boolean isStanding(String buildingId) {
-        return contains(built, buildingId) && !contains(burnt, buildingId);
+        return contains(built, buildingId) && !contains(burnt, buildingId) && !contains(deserted, buildingId);
+    }
+
+    /** Bâtiments désertés par un déclin (ids du plan) : leurs murs sont là, personne n'y travaille. */
+    public String[] deserted() {
+        return deserted.clone();
+    }
+
+    public boolean isDeserted(String buildingId) {
+        return contains(deserted, buildingId);
+    }
+
+    /** Le bâtiment est déserté (déclin) : compté comme collé, plus debout jusqu'au prochain chantier. */
+    void markDeserted(String buildingId) {
+        if (contains(built, buildingId) && !contains(deserted, buildingId)) {
+            String[] grown = java.util.Arrays.copyOf(deserted, deserted.length + 1);
+            grown[deserted.length] = buildingId;
+            deserted = grown;
+        }
+    }
+
+    /** État de l'équilibre du village (créé au premier appel). */
+    public dev.nakasar.hytale.peuples.equilibre.EquilibreState equilibre() {
+        if (equilibre == null) {
+            equilibre = new dev.nakasar.hytale.peuples.equilibre.EquilibreState();
+        }
+        return equilibre;
     }
 
     void setEssor(int value) {

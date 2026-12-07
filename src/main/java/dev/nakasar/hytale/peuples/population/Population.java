@@ -363,7 +363,8 @@ public final class Population {
     // ---- Naissances ----
 
     private static void birth(World world, Village village, PopulationState p, long day, Random random, boolean live) {
-        if (day < p.nextBirth || day <= p.mourning || village.burnt().length > 0 || random.nextInt(BIRTH_CHANCE) != 0) {
+        if (day < p.nextBirth || day <= p.mourning || village.burnt().length > 0 || random.nextInt(BIRTH_CHANCE) != 0
+                || dev.nakasar.hytale.peuples.equilibre.Prosperity.famine(village, day)) {
             return;
         }
         if (p.living().size() >= totalBeds(village)) {
@@ -670,6 +671,10 @@ public final class Population {
             p.newborn = null;
         }
         p.log(day, "death_" + cause, h.id, null, job);
+        if (CHIEF.equals(job)) {
+            // Équilibre : une succession disputée peut paralyser le conseil quelques jours.
+            dev.nakasar.hytale.peuples.equilibre.Prosperity.chiefDied(world, village, day, new java.util.Random());
+        }
         if (live && world != null) {
             announce(world, village, Message.translation(KEYS + "announce.death_" + cause).param("village", village.name())
                     .param("name", h.fullName()).param("post", job == null || job.isEmpty() ? Message.translation(KEYS + "noPost")

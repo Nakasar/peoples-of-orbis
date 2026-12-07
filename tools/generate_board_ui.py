@@ -53,7 +53,7 @@ PANEL_WIDTH, PANEL_HEIGHT = WIDTH, HEIGHT
 # une icône par onglet (les noms coupés égaraient), le nom en info-bulle et celui de l'onglet ouvert à côté de la barre.
 # Kevin, 21 novembre 2026 : un seul onglet « Bâtir » (Build) remplace Emplacements, Avant-postes et Ouvrages ; ces trois
 # pages restent, ouvertes depuis Bâtir, et allument son onglet.
-TABS = ("Board", "Build", "World", "Domain", "Trade", "People")
+TABS = ("Board", "Build", "World", "Domain", "Trade", "People", "Future")
 # Icônes Board/Tab_<Onglet>.png de tools/generate_tab_icons.py : maison et utilisateur sont les icônes vanilla du
 # client passées en blanc ; le jeu n'a ni globe, ni balance, ni marteau, ni couronne, qui y sont dessinés.
 TAB_ICONS = {tab: f"Board/Tab_{tab}.png" for tab in TABS}
@@ -94,7 +94,7 @@ def tab_strip(w, acc, active, indent="      "):
     (#Tab<X>On), les autres en boutons à icône (#Tab<X>Button, comme Hud/ReturnToHubButton.ui) dont BoardTabs met le nom
     en info-bulle ; le nom de l'onglet ouvert (#TabName<X>, seul visible) suit la barre, l'heure du jeu à droite (#Clock),
     un filet de la couleur du peuple dessous. Chaque onglet porte les deux formes (#Tab<X>Off enveloppe le bouton) et
-    chaque page les six noms : seule la visibilité diffère d'une page à l'autre, BoardTabs remplit les mêmes ids partout."""
+    chaque page les sept noms : seule la visibilité diffère d'une page à l'autre, BoardTabs remplit les mêmes ids partout."""
     i = indent
     w(f"{i}Group #Tabs {{")
     w(f"{i}  LayoutMode: Left;")

@@ -75,6 +75,7 @@ public final class Rumours {
         out.addAll(TradeCaravans.rumours(world));
         out.addAll(TradeNeeds.rumours(world, day));
         out.addAll(Allegiance.rumours(world, day));
+        out.addAll(dev.nakasar.hytale.peuples.equilibre.Prosperity.rumours(world, day));
         Message hamlet = Hamlets.rumour(world, store, player);
         if (hamlet != null) {
             out.add(hamlet);

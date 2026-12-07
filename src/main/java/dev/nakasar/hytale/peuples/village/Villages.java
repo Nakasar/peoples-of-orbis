@@ -173,6 +173,16 @@ public final class Villages {
         village.setTier(tier);
     }
 
+    /** Le bâtiment est déserté par un déclin (equilibre/Prosperity). */
+    public static void desert(Village village, String buildingId) {
+        village.markDeserted(buildingId);
+    }
+
+    /** Remplace la jauge d'essor (bornée par le seuil du palier). */
+    public static void setEssor(Village village, int value) {
+        village.setEssor(value);
+    }
+
     /** Vrai si le cœur du village est toujours en place (section chargée). */
     public static boolean heartPresent(World world, Village village) {
         return HEART_BLOCK.equals(Blocks.name(world.getChunkStore(), village.x(), village.y(), village.z()));

@@ -13,6 +13,7 @@ const sidebars = {
       items: [
         "reputation",
         "villages",
+        "prosperite",
         "habitants",
         "monde-vivant",
         "lieux-dits",

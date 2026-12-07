@@ -115,6 +115,8 @@ public final class VillageLifeSystem extends TickingSystem<EntityStore> {
             Repairs.step(world, store, village);
             // Village autonome : le conseil lance le chantier du terrain qu'il a réservé.
             dev.nakasar.hytale.peuples.world.Autonomy.step(world, store, village);
+            // Équilibre : mesure du site (une fois), arbres abattus par l'usure ou pousses replantées.
+            dev.nakasar.hytale.peuples.equilibre.Prosperity.step(world, store, village);
             // Générations : naissances, âges, passations, morts, tombes.
             dev.nakasar.hytale.peuples.population.Population.step(world, store, village);
         }

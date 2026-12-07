@@ -583,6 +583,8 @@ public final class Requests {
                 redraw(store, village, slot);
             }
         }
+        // Équilibre : le joueur emplit l'Ambition du village (essor / 4) et sa prospérité.
+        dev.nakasar.hytale.peuples.equilibre.Prosperity.requestDone(village, Math.max(gained, t.essor()), GameClock.day(store));
         Message done = Message.translation(gained > 0 ? KEYS + "fulfilled" : KEYS + "fulfilledNoEssor")
                 .param("title", title(t)).param("village", village.name()).param("essor", gained)
                 .param("favors", t.favors()).param("favor", VillageBoard.itemName(village.people().favorItem()));

@@ -184,7 +184,9 @@ public final class Relations {
                 boolean heralds = Allegiance.councilSpecialty(l.a(), Allegiance.HERALDS) || Allegiance.councilSpecialty(l.b(), Allegiance.HERALDS);
                 v[0] += v[0] < base ? (heralds ? Math.min(2, base - v[0]) : 1) : -1;
             }
-            if (Math.floorMod(day, 7L) == 0 && random.nextDouble() < QUARREL_CHANCE) {
+            // Alliance scellée par un joueur (equilibre/Ambition) : la relation ne descend plus sous Allié.
+            v[0] = dev.nakasar.hytale.peuples.equilibre.Prosperity.pactFloor(l.a(), l.b(), v[0]);
+            if (Math.floorMod(day, 7L) == 0 && random.nextDouble() < QUARREL_CHANCE && !dev.nakasar.hytale.peuples.equilibre.Prosperity.allied(l.a(), l.b())) {
                 v[0] = Math.max(MIN, v[0] + QUARREL);
                 Message m = Message.translation(KEYS + "quarrel").param("a", l.a().name()).param("b", l.b().name());
                 Chantiers.announce(world, l.a(), m, null, NotificationStyle.Warning);
