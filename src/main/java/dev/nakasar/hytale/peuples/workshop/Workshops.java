@@ -687,6 +687,8 @@ public final class Workshops {
             Message m = Message.translation(KEYS + "masterDone").param("building", Message.translation(w.nameKey()))
                     .param("player", player.getUsername());
             Chantiers.announce(world, village, m, null, NotificationStyle.Success);
+            dev.nakasar.hytale.peuples.equilibre.Prosperity.helped(village, dev.nakasar.hytale.peuples.equilibre.Prosperity.GAIN_MASTER, 1,
+                    GameClock.day(store));
             return Villages.addEssor(village, t.essor());
         }
         int slot = ws.slotOf(requestId);
@@ -993,6 +995,17 @@ public final class Workshops {
         if (twin != null) {
             player.sendMessage(Message.translation(KEYS + "specialtyTwin").param("building", Message.translation(twin.nameKey())));
             return false;
+        }
+        // Équilibre : une spécialité rare (la troisième d'un bâtiment) est un choix ambitieux, payé en Ambition.
+        boolean rare = dev.nakasar.hytale.peuples.equilibre.Prosperity.rare(w, spec.id())
+                && dev.nakasar.hytale.peuples.equilibre.Prosperity.applies(village);
+        if (rare && !dev.nakasar.hytale.peuples.equilibre.Prosperity.spend(village, dev.nakasar.hytale.peuples.equilibre.Prosperity.COST_RARE)) {
+            player.sendMessage(Message.translation(dev.nakasar.hytale.peuples.equilibre.Prosperity.KEYS + "why.ambition")
+                    .param("cost", dev.nakasar.hytale.peuples.equilibre.Prosperity.COST_RARE));
+            return false;
+        }
+        if (rare) {
+            dev.nakasar.hytale.peuples.equilibre.Prosperity.helped(village, 0, 0, GameClock.day(store));
         }
         boolean reconvert = ws.specialty() != null;
         ws.setSpecialty(spec.id());

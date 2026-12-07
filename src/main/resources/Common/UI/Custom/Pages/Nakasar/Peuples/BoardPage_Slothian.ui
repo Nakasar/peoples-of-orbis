@@ -191,6 +191,29 @@ $C.@PageOverlay {
             Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_People.png", Color: #10180e); }
           }
         }
+        Group #TabFuture {
+          LayoutMode: Full;
+          Anchor: (Width: 52, Height: 38, Right: 6);
+          Group #TabFutureOff {
+            LayoutMode: Full;
+            Anchor: (Full: 0);
+            Visible: true;
+            Button #TabFutureButton {
+              Anchor: (Full: 0);
+              Style: $C.@SecondaryButtonStyle;
+              LayoutMode: CenterMiddle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Future.png", Color: #c9d1d9); }
+            }
+          }
+          Group #TabFutureOn {
+            LayoutMode: CenterMiddle;
+            Anchor: (Full: 0);
+            Background: (Color: #b99be8);
+            Visible: false;
+            Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Future.png", Color: #10180e); }
+          }
+        }
         Group {
           LayoutMode: Full;
           FlexWeight: 1;
@@ -201,6 +224,7 @@ $C.@PageOverlay {
           Label #TabNameDomain { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #b99be8, VerticalAlignment: Center); Text: ""; Visible: false; }
           Label #TabNameTrade { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #b99be8, VerticalAlignment: Center); Text: ""; Visible: false; }
           Label #TabNamePeople { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #b99be8, VerticalAlignment: Center); Text: ""; Visible: false; }
+          Label #TabNameFuture { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #b99be8, VerticalAlignment: Center); Text: ""; Visible: false; }
         }
         Label #Clock { Anchor: (Width: 110); Style: (FontSize: 14, RenderBold: true, TextColor: #96a9be, HorizontalAlignment: End, VerticalAlignment: Center); Text: ""; }
       }

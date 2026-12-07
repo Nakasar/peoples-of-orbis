@@ -201,6 +201,16 @@ public final class VillageBoard {
         for (String id : village.burnt()) {
             lines.add(Message.translation(KEYS + "chantier.ruin").param("building", Message.translation(Chantiers.buildingKey(id))));
         }
+        // Équilibre : plafond naturel, conseil paralysé, bâtiments désertés par un déclin.
+        if (c == null && village.tier() < Tiers.MAX && village.essor() >= Tiers.threshold(village.tier())) {
+            Chantiers.Block b = Chantiers.blocker(world, village, false);
+            if (b == Chantiers.Block.CEILING || b == Chantiers.Block.PARALYSED) {
+                lines.add(Message.translation(Chantiers.KEYS + "blocker." + b.name()).color("#e8c46a"));
+            }
+        }
+        for (String id : village.deserted()) {
+            lines.add(Message.translation(KEYS + "chantier.deserted").param("building", Message.translation(Chantiers.buildingKey(id))));
+        }
         return lines;
     }
 

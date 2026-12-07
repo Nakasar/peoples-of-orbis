@@ -276,7 +276,7 @@ public final class TradeRoutes {
         if (h != null) {
             return Hamlets.lively(world, h, day) ? 3 : 2;
         }
-        return Math.max(0, Math.min(3, v.tier())) + hallLevel(v);
+        return Math.max(0, Math.min(3, v.tier())) + hallLevel(v) + dev.nakasar.hytale.peuples.equilibre.Prosperity.extraRouteSlots(v);
     }
 
     /** Niveau de la Halle marchande (projet Commerce, bâtie) : une place de route de plus par niveau. */

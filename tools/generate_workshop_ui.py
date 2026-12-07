@@ -799,6 +799,9 @@ def shape_png(path, kind, size=14):
     im.save(path)
 
 
+DOMAIN_ROWS = 7             # lieux-dits listés (world/DomainPage.ROWS)
+
+
 def domain_page(theme_id):
     """Onglet « Domaine » du panneau du village (world/DomainPage, GDD de la conquête) : en haut le blason du village
     (bannière, couleur et emblème à faire défiler, appliquer) et les couleurs du joueur (les porter, broder ses bannières

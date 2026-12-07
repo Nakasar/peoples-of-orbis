@@ -137,6 +137,7 @@ public final class VillageCommand extends AbstractCommandCollection {
         addSubCommand(new AgeCommand());
         addSubCommand(new BirthCommand());
         addSubCommand(new DeathCommand());
+        addSubCommand(new dev.nakasar.hytale.peuples.equilibre.FutureCommand(ADMIN));
         addSubCommand(new StewardCommand());
         ZoneCommands.all().forEach(this::addSubCommand);
     }

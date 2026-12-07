@@ -872,6 +872,8 @@ public final class Raids {
         }
         village.raid().record(a.night, victory, a.total, killed, a.fallen, burnt);
         dev.nakasar.hytale.peuples.world.Autonomy.raidSeen(world, village, a.night, victory);
+        // Équilibre : raid gagné +2 de prospérité, perdu −8 ; gagné avec des joueurs, +10 d'Ambition.
+        dev.nakasar.hytale.peuples.equilibre.Prosperity.raid(village, victory, a.byPlayers > 0, a.night);
         Message enemy = Message.translation(KEYS + "enemy." + village.people().id());
         for (PlayerRef p : world.getPlayerRefs()) {
             Ref<EntityStore> ref = p.getReference();

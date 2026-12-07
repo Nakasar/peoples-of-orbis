@@ -226,7 +226,11 @@ public final class Autonomy {
                 log("récolte de %s : %s", v.id(), goods);
             }
             if (v.tier() < Tiers.MAX) {
-                Villages.addEssor(v, essorPerDay(v.tier()));
+                // Prospérité : essor plein au-dessus de 50, moitié de 30 à 50, arrêté dessous ou conseil paralysé.
+                int essor = (int) Math.round(essorPerDay(v.tier()) * dev.nakasar.hytale.peuples.equilibre.Prosperity.essorFactor(v, day));
+                if (essor > 0) {
+                    Villages.addEssor(v, essor);
+                }
             }
         }
     }
@@ -268,10 +272,13 @@ public final class Autonomy {
                 }
             }
         }
+        // Concurrence : les voisins proches puisent aux mêmes gisements (part des ressources, equilibre/Prosperity).
+        double share = dev.nakasar.hytale.peuples.equilibre.Prosperity.share(world, v);
         for (Map.Entry<String, Integer> e : target.entrySet()) {
             int missing = e.getValue() - have.getOrDefault(e.getKey(), 0);
             if (missing > 0) {
-                out.put(e.getKey(), Math.min(missing, rate.getOrDefault(e.getKey(), 1)));
+                int r = Math.max(1, (int) Math.round(rate.getOrDefault(e.getKey(), 1) * share));
+                out.put(e.getKey(), Math.min(missing, r));
             }
         }
         return out;
@@ -411,8 +418,8 @@ public final class Autonomy {
             return;
         }
         for (Village v : new ArrayList<>(Villages.registry(world).all())) {
-            if (!grows(v)) {
-                continue;
+            if (!grows(v) || dev.nakasar.hytale.peuples.equilibre.Prosperity.paralysed(v, day)) {
+                continue; // succession disputée : le conseil ne décide rien
             }
             try {
                 workshops(world, store, v, day);
@@ -436,7 +443,8 @@ public final class Autonomy {
             }
             int max = Workshops.threshold(ws.level());
             if (ws.knowledge() < max && Inputs.running(v, w)) {
-                ws.setKnowledge(Math.min(max, ws.knowledge() + KNOWLEDGE_PER_DAY));
+                ws.setKnowledge(Math.min(max, ws.knowledge()
+                        + (int) Math.round(KNOWLEDGE_PER_DAY * dev.nakasar.hytale.peuples.equilibre.Prosperity.knowledgeFactor(v, day))));
                 if (ws.knowledge() >= max) {
                     note(world, v, Message.translation(KEYS + "knowledge").param("building", Message.translation(w.nameKey())), null);
                 }
@@ -499,7 +507,9 @@ public final class Autonomy {
     private static void specialty(World world, Store<EntityStore> store, Village v, Workshop w, WorkshopState ws, long day) {
         List<Workshop.Specialty> valid = new ArrayList<>();
         for (Workshop.Specialty s : w.specialties()) {
-            if (s != null && Projects.specialtyMissing(world, v, s) == null && Workshops.twinWith(v, w, s.id()) == null) {
+            // Spécialité rare (la troisième) : choix d'un joueur seulement, payé en Ambition (equilibre/Prosperity).
+            if (s != null && Projects.specialtyMissing(world, v, s) == null && Workshops.twinWith(v, w, s.id()) == null
+                    && !dev.nakasar.hytale.peuples.equilibre.Prosperity.rare(w, s.id())) {
                 valid.add(s);
             }
         }

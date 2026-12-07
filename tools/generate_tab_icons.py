@@ -26,6 +26,7 @@ INTERFACE = "Client/Data/Game/Interface"
 VANILLA = {
     "Board": ("InGame/Pages/MapIcons/ReturnToCrossroads@2x.png", False),   # maison
     "People": ("InGame/Pages/MapIcons/WorldOnly@2x.png", False),           # utilisateur
+    "Future": ("InGame/Hud/StatusEffects/Assets/ArrowBuff.png", False),    # flèche montante (Avenir)
 }
 
 N = 512            # dessin sur 512 px, réduit à SIZE (anticrénelage)

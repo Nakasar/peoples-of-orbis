@@ -149,8 +149,20 @@ public final class Sieges {
         if (WorldLife.count(store, ref, favour::equals) < OFFERING) {
             return Message.translation(Heraldry.KEYS + "embassy.offering").param("count", OFFERING);
         }
+        // Équilibre : une conquête demandée par un joueur est un choix ambitieux (Ambition du village).
+        int cost = dev.nakasar.hytale.peuples.equilibre.Prosperity.COST_CONQUEST;
+        if (dev.nakasar.hytale.peuples.equilibre.Prosperity.applies(v) && v.equilibre().ambition() < cost) {
+            return Message.translation(dev.nakasar.hytale.peuples.equilibre.Prosperity.KEYS + "why.ambition").param("cost", cost);
+        }
+        if (start(world, store, h, v) == null) {
+            return Message.translation(KEYS + "busy");
+        }
         WorldLife.take(store, ref, favour::equals, OFFERING);
-        return start(world, store, h, v) == null ? Message.translation(KEYS + "busy") : null;
+        if (dev.nakasar.hytale.peuples.equilibre.Prosperity.applies(v)) {
+            dev.nakasar.hytale.peuples.equilibre.Prosperity.spend(v, cost);
+            dev.nakasar.hytale.peuples.equilibre.Prosperity.helped(v, 0, 0, GameClock.day(store));
+        }
+        return null;
     }
 
     /** Tirage du matin : une chance sur dix par semaine pour chaque village du palier 3 qui a un lieu-dit rival à prendre. */
@@ -161,7 +173,8 @@ public final class Sieges {
         List<Village> villages = new ArrayList<>(Villages.registry(world).all());
         Collections.shuffle(villages, random);
         for (Village v : villages) {
-            if (v.tier() < 3 || random.nextDouble() >= WEEKLY_CHANCE / 7.0) {
+            // Équilibre : le conseil seul n'ose une conquête qu'au-dessus de 60 de prospérité.
+            if (v.tier() < 3 || !dev.nakasar.hytale.peuples.equilibre.Prosperity.bold(v) || random.nextDouble() >= WEEKLY_CHANCE / 7.0) {
                 continue;
             }
             List<Hamlets.Place> targets = new ArrayList<>();

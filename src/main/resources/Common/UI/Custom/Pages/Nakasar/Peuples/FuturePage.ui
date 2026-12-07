@@ -1,0 +1,340 @@
+$C = "../../../Common.ui";
+
+// Généré par tools/generate_future_tab.py (thème neutre) : ne pas modifier à la main.
+
+@Accent = #7a9cc6;
+@Section = LabelStyle(FontSize: 15, RenderBold: true, RenderUppercase: true, TextColor: #b4c8c9, VerticalAlignment: Center);
+@Body = LabelStyle(FontSize: 14, TextColor: #c9d1d9, Wrap: true);
+@SmallWrap = LabelStyle(FontSize: 13, TextColor: #96a9be, Wrap: true);
+
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  $C.@DecoratedContainer {
+    Anchor: (Width: 1060, Height: 840);
+
+    #Title {
+      Group {
+        LayoutMode: Center;
+        Group #TitleEmblem { Anchor: (Width: 26, Height: 26, Right: 8); Visible: false; }
+        Label #PageTitle { Style: (...$C.@TitleStyle, FontSize: 16, TextColor: #b4c8c9); }
+      }
+    }
+
+    #Content {
+      LayoutMode: Top;
+      Padding: (Full: 17, Top: 12);
+      Group #Tabs {
+        LayoutMode: Left;
+        Anchor: (Height: 38);
+        Group #TabBoard {
+          LayoutMode: Full;
+          Anchor: (Width: 52, Height: 38, Right: 6);
+          Group #TabBoardOff {
+            LayoutMode: Full;
+            Anchor: (Full: 0);
+            Visible: true;
+            Button #TabBoardButton {
+              Anchor: (Full: 0);
+              Style: $C.@SecondaryButtonStyle;
+              LayoutMode: CenterMiddle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Board.png", Color: #c9d1d9); }
+            }
+          }
+          Group #TabBoardOn {
+            LayoutMode: CenterMiddle;
+            Anchor: (Full: 0);
+            Background: (Color: #7a9cc6);
+            Visible: false;
+            Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Board.png", Color: #10180e); }
+          }
+        }
+        Group #TabBuild {
+          LayoutMode: Full;
+          Anchor: (Width: 52, Height: 38, Right: 6);
+          Group #TabBuildOff {
+            LayoutMode: Full;
+            Anchor: (Full: 0);
+            Visible: true;
+            Button #TabBuildButton {
+              Anchor: (Full: 0);
+              Style: $C.@SecondaryButtonStyle;
+              LayoutMode: CenterMiddle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Build.png", Color: #c9d1d9); }
+            }
+          }
+          Group #TabBuildOn {
+            LayoutMode: CenterMiddle;
+            Anchor: (Full: 0);
+            Background: (Color: #7a9cc6);
+            Visible: false;
+            Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Build.png", Color: #10180e); }
+          }
+        }
+        Group #TabWorld {
+          LayoutMode: Full;
+          Anchor: (Width: 52, Height: 38, Right: 6);
+          Group #TabWorldOff {
+            LayoutMode: Full;
+            Anchor: (Full: 0);
+            Visible: true;
+            Button #TabWorldButton {
+              Anchor: (Full: 0);
+              Style: $C.@SecondaryButtonStyle;
+              LayoutMode: CenterMiddle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_World.png", Color: #c9d1d9); }
+            }
+          }
+          Group #TabWorldOn {
+            LayoutMode: CenterMiddle;
+            Anchor: (Full: 0);
+            Background: (Color: #7a9cc6);
+            Visible: false;
+            Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_World.png", Color: #10180e); }
+          }
+        }
+        Group #TabDomain {
+          LayoutMode: Full;
+          Anchor: (Width: 52, Height: 38, Right: 6);
+          Group #TabDomainOff {
+            LayoutMode: Full;
+            Anchor: (Full: 0);
+            Visible: true;
+            Button #TabDomainButton {
+              Anchor: (Full: 0);
+              Style: $C.@SecondaryButtonStyle;
+              LayoutMode: CenterMiddle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Domain.png", Color: #c9d1d9); }
+            }
+          }
+          Group #TabDomainOn {
+            LayoutMode: CenterMiddle;
+            Anchor: (Full: 0);
+            Background: (Color: #7a9cc6);
+            Visible: false;
+            Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Domain.png", Color: #10180e); }
+          }
+        }
+        Group #TabTrade {
+          LayoutMode: Full;
+          Anchor: (Width: 52, Height: 38, Right: 6);
+          Group #TabTradeOff {
+            LayoutMode: Full;
+            Anchor: (Full: 0);
+            Visible: true;
+            Button #TabTradeButton {
+              Anchor: (Full: 0);
+              Style: $C.@SecondaryButtonStyle;
+              LayoutMode: CenterMiddle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Trade.png", Color: #c9d1d9); }
+            }
+          }
+          Group #TabTradeOn {
+            LayoutMode: CenterMiddle;
+            Anchor: (Full: 0);
+            Background: (Color: #7a9cc6);
+            Visible: false;
+            Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Trade.png", Color: #10180e); }
+          }
+        }
+        Group #TabPeople {
+          LayoutMode: Full;
+          Anchor: (Width: 52, Height: 38, Right: 6);
+          Group #TabPeopleOff {
+            LayoutMode: Full;
+            Anchor: (Full: 0);
+            Visible: true;
+            Button #TabPeopleButton {
+              Anchor: (Full: 0);
+              Style: $C.@SecondaryButtonStyle;
+              LayoutMode: CenterMiddle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_People.png", Color: #c9d1d9); }
+            }
+          }
+          Group #TabPeopleOn {
+            LayoutMode: CenterMiddle;
+            Anchor: (Full: 0);
+            Background: (Color: #7a9cc6);
+            Visible: false;
+            Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_People.png", Color: #10180e); }
+          }
+        }
+        Group #TabFuture {
+          LayoutMode: Full;
+          Anchor: (Width: 52, Height: 38, Right: 6);
+          Group #TabFutureOff {
+            LayoutMode: Full;
+            Anchor: (Full: 0);
+            Visible: false;
+            Button #TabFutureButton {
+              Anchor: (Full: 0);
+              Style: $C.@SecondaryButtonStyle;
+              LayoutMode: CenterMiddle;
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Future.png", Color: #c9d1d9); }
+            }
+          }
+          Group #TabFutureOn {
+            LayoutMode: CenterMiddle;
+            Anchor: (Full: 0);
+            Background: (Color: #7a9cc6);
+            Visible: true;
+            Group { Anchor: (Width: 24, Height: 24); Background: (TexturePath: "Board/Tab_Future.png", Color: #10180e); }
+          }
+        }
+        Group {
+          LayoutMode: Full;
+          FlexWeight: 1;
+          Padding: (Left: 8);
+          Label #TabNameBoard { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; Visible: false; }
+          Label #TabNameBuild { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; Visible: false; }
+          Label #TabNameWorld { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; Visible: false; }
+          Label #TabNameDomain { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; Visible: false; }
+          Label #TabNameTrade { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; Visible: false; }
+          Label #TabNamePeople { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; Visible: false; }
+          Label #TabNameFuture { Anchor: (Full: 0); Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; Visible: true; }
+        }
+        Label #Clock { Anchor: (Width: 110); Style: (FontSize: 14, RenderBold: true, TextColor: #96a9be, HorizontalAlignment: End, VerticalAlignment: Center); Text: ""; }
+      }
+      Group { Anchor: (Height: 2, Bottom: 12); Background: (Color: #7a9cc6); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 214, Top: 6);
+        Group {
+          LayoutMode: Top;
+          FlexWeight: 1;
+          Anchor: (Right: 14);
+          Padding: (Horizontal: 16, Vertical: 10);
+          Background: (Color: #1d2c40(0.75));
+          Label #ProsHeader { Anchor: (Height: 22); Style: @Section; Text: ""; }
+          Label #ProsValue { Anchor: (Height: 32, Top: 4); Style: (FontSize: 22, RenderBold: true, TextColor: #e8c46a, VerticalAlignment: Center); Text: ""; }
+          Label #ProsLine { Anchor: (Height: 22, Top: 2); Style: @Body; Text: ""; }
+          Label #CeilLine { Anchor: (Height: 40, Top: 2); Style: @Body; Text: ""; }
+          Label #CrisisLine { Anchor: (Top: 2); Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 30);
+            Group { FlexWeight: 1; }
+            $C.@SmallSecondaryTextButton #Relieve { @Text = ""; @Anchor = Anchor(Width: 260, Height: 30); }
+          }
+        }
+        Group {
+          LayoutMode: Top;
+          Anchor: (Width: 430);
+          Padding: (Horizontal: 16, Vertical: 10);
+          Background: (Color: #1d2c40(0.75));
+          Label #SiteHeader { Anchor: (Height: 22); Style: @Section; Text: ""; }
+          Label #Site0 { Anchor: (Height: 20, Top: 2); Style: @Body; Text: ""; }
+          Label #Site1 { Anchor: (Height: 20, Top: 2); Style: @Body; Text: ""; }
+          Label #Site2 { Anchor: (Height: 20, Top: 2); Style: @Body; Text: ""; }
+          Label #Site3 { Anchor: (Height: 20, Top: 2); Style: @Body; Text: ""; }
+          Label #SiteNote { Anchor: (Height: 34, Top: 2); Style: @SmallWrap; Text: ""; }
+          Label #ShareLine { Anchor: (Height: 20, Top: 2); Style: (FontSize: 14, RenderBold: true, TextColor: #c9d1d9, Wrap: true); Text: ""; }
+          Label #WearLine { Anchor: (Top: 2); Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+        }
+      }
+      Label #AmbHeader { Anchor: (Height: 24, Top: 12); Style: @Section; Text: ""; }
+      Label #AmbLine { Anchor: (Height: 36, Bottom: 4); Style: @SmallWrap; Text: ""; }
+      Group #Choices {
+        LayoutMode: Top;
+        Group #Choice0 {
+          LayoutMode: Left;
+          Anchor: (Height: 48, Bottom: 4);
+          Padding: (Horizontal: 12, Vertical: 4);
+          Background: (Color: #1d2c40(0.55));
+          Group {
+            LayoutMode: Top;
+            FlexWeight: 1;
+            Label #ChoiceName0 { Anchor: (Height: 20); Style: (FontSize: 15, RenderBold: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; }
+            Label #ChoiceState0 { Anchor: (Top: 1); Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+          }
+          $C.@SmallSecondaryTextButton #ChoiceButton0 { @Text = ""; @Anchor = Anchor(Width: 170, Height: 32, Left: 12); }
+        }
+        Group #Choice1 {
+          LayoutMode: Left;
+          Anchor: (Height: 48, Bottom: 4);
+          Padding: (Horizontal: 12, Vertical: 4);
+          Background: (Color: #1d2c40(0.55));
+          Group {
+            LayoutMode: Top;
+            FlexWeight: 1;
+            Label #ChoiceName1 { Anchor: (Height: 20); Style: (FontSize: 15, RenderBold: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; }
+            Label #ChoiceState1 { Anchor: (Top: 1); Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+          }
+          $C.@SmallSecondaryTextButton #ChoiceButton1 { @Text = ""; @Anchor = Anchor(Width: 170, Height: 32, Left: 12); }
+        }
+        Group #Choice2 {
+          LayoutMode: Left;
+          Anchor: (Height: 48, Bottom: 4);
+          Padding: (Horizontal: 12, Vertical: 4);
+          Background: (Color: #1d2c40(0.55));
+          Group {
+            LayoutMode: Top;
+            FlexWeight: 1;
+            Label #ChoiceName2 { Anchor: (Height: 20); Style: (FontSize: 15, RenderBold: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; }
+            Label #ChoiceState2 { Anchor: (Top: 1); Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+          }
+          $C.@SmallSecondaryTextButton #ChoiceButton2 { @Text = ""; @Anchor = Anchor(Width: 170, Height: 32, Left: 12); }
+        }
+        Group #Choice3 {
+          LayoutMode: Left;
+          Anchor: (Height: 48, Bottom: 4);
+          Padding: (Horizontal: 12, Vertical: 4);
+          Background: (Color: #1d2c40(0.55));
+          Group {
+            LayoutMode: Top;
+            FlexWeight: 1;
+            Label #ChoiceName3 { Anchor: (Height: 20); Style: (FontSize: 15, RenderBold: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; }
+            Label #ChoiceState3 { Anchor: (Top: 1); Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+          }
+          $C.@SmallSecondaryTextButton #ChoiceButton3 { @Text = ""; @Anchor = Anchor(Width: 170, Height: 32, Left: 12); }
+        }
+        Group #Choice4 {
+          LayoutMode: Left;
+          Anchor: (Height: 48, Bottom: 4);
+          Padding: (Horizontal: 12, Vertical: 4);
+          Background: (Color: #1d2c40(0.55));
+          Group {
+            LayoutMode: Top;
+            FlexWeight: 1;
+            Label #ChoiceName4 { Anchor: (Height: 20); Style: (FontSize: 15, RenderBold: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; }
+            Label #ChoiceState4 { Anchor: (Top: 1); Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+          }
+          $C.@SmallSecondaryTextButton #ChoiceButton4 { @Text = ""; @Anchor = Anchor(Width: 170, Height: 32, Left: 12); }
+        }
+        Group #Choice5 {
+          LayoutMode: Left;
+          Anchor: (Height: 48, Bottom: 0);
+          Padding: (Horizontal: 12, Vertical: 4);
+          Background: (Color: #1d2c40(0.55));
+          Group {
+            LayoutMode: Top;
+            FlexWeight: 1;
+            Label #ChoiceName5 { Anchor: (Height: 20); Style: (FontSize: 15, RenderBold: true, TextColor: #7a9cc6, VerticalAlignment: Center); Text: ""; }
+            Label #ChoiceState5 { Anchor: (Top: 1); Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+          }
+          $C.@SmallSecondaryTextButton #ChoiceButton5 { @Text = ""; @Anchor = Anchor(Width: 170, Height: 32, Left: 12); }
+        }
+      }
+      Label #NeighHeader { Anchor: (Height: 24, Top: 12, Bottom: 2); Style: @Section; Text: ""; }
+      Label #NoNeighbour { Anchor: (Height: 22); Style: @Body; Text: ""; }
+      Label #Neigh0 { Anchor: (Height: 22); Style: @Body; Text: ""; }
+      Label #Neigh1 { Anchor: (Height: 22); Style: @Body; Text: ""; }
+      Label #Neigh2 { Anchor: (Height: 22); Style: @Body; Text: ""; }
+      Group { FlexWeight: 1; }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 36, Top: 6);
+        Label #Rule { Style: @SmallWrap; Text: ""; FlexWeight: 1; }
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

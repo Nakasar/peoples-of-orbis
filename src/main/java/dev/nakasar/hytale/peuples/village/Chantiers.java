@@ -64,7 +64,11 @@ public final class Chantiers {
 
     /** Ce qui empêche un chantier de commencer. */
     public enum Block {
-        NONE, NO_LAYOUT, MAX_TIER, ACTIVE, ESSOR, LUXURY, DEPOSIT, MATERIALS, BUSY, NOTHING_TO_BUILD
+        NONE, NO_LAYOUT, MAX_TIER, ACTIVE, ESSOR, LUXURY, DEPOSIT, MATERIALS, BUSY, NOTHING_TO_BUILD,
+        /** Au-dessus du plafond naturel du site, sans choix ambitieux d'un joueur (equilibre/Prosperity). */
+        CEILING,
+        /** Succession disputée : le conseil est paralysé quelques jours. */
+        PARALYSED
     }
 
     /** Plan du village, ou null (village fondé à la main : pas de chantier). */
@@ -146,6 +150,15 @@ public final class Chantiers {
         if (village.essor() < Tiers.threshold(village.tier())) {
             return Block.ESSOR;
         }
+        // Équilibre (GDD « Plafonds ») : conseil paralysé, ou palier au-dessus du plafond naturel sans joueur ambitieux.
+        long today = dev.nakasar.hytale.peuples.request.GameClock.day(world.getEntityStore().getStore());
+        if (dev.nakasar.hytale.peuples.equilibre.Prosperity.paralysed(village, today)) {
+            return Block.PARALYSED;
+        }
+        if (target > dev.nakasar.hytale.peuples.equilibre.Prosperity.ceiling(world, village)
+                && !dev.nakasar.hytale.peuples.equilibre.Prosperity.mayExceed(village, today)) {
+            return Block.CEILING;
+        }
         // Routes commerciales : le palier 2 demande un luxe, le palier 3 trois (le terroir compte dès le palier 2).
         if (dev.nakasar.hytale.peuples.world.TradeAccess.missingFor(world, village, target,
                 dev.nakasar.hytale.peuples.request.GameClock.day(world.getEntityStore().getStore())) > 0) {
@@ -194,6 +207,8 @@ public final class Chantiers {
     private static ChantierState open(World world, Village village, VillageLayout layout, int target, VillageLayout.Chantier spec,
                                       List<VillageLayout.Building> buildings) {
         Store<EntityStore> store = world.getEntityStore().getStore();
+        // Palier au-dessus du plafond naturel : le choix ambitieux coûte son Ambition (equilibre/Prosperity).
+        dev.nakasar.hytale.peuples.equilibre.Prosperity.chantierOpened(world, village, target);
         Terrain terrain = new Terrain(world);
         List<String> working = new ArrayList<>();
         List<String> skipped = new ArrayList<>();

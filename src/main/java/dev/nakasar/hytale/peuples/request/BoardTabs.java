@@ -20,7 +20,7 @@ import dev.nakasar.hytale.peuples.world.WorldPage;
  * Barre des onglets en haut du panneau du village (maquette Claude Design « Panneau du village — refonte », Kevin,
  * 16 novembre 2026) : Tableau, Bâtir (tous les bâtiments classés par usage, Kevin 2026-11-21, à la place de Projets,
  * Production et Ouvrages), Monde, Domaine (conquête des lieux-dits), Commerce (routes commerciales), Habitants
- * (générations), et l'heure du jeu. Une icône par onglet (Kevin, 17 novembre 2026 : les noms
+ * (générations), Avenir (prospérité, plafond et Ambition, Kevin 2026-12-07), et l'heure du jeu. Une icône par onglet (Kevin, 17 novembre 2026 : les noms
  * coupés égaraient), son nom en info-bulle, et celui de l'onglet ouvert à côté de la barre ({@code #TabName<X>}).
  * Chaque page du panneau porte la même barre ({@code tab_strip} de {@code tools/generate_board_ui.py}) : l'onglet
  * ouvert est un aplat ({@code #Tab<X>On}), les autres des boutons à icône ({@code #Tab<X>Button}). Les pages appellent
@@ -44,10 +44,14 @@ public final class BoardTabs {
                 Message.translation(dev.nakasar.hytale.peuples.world.TradePage.TAB));
         tab(cmd, events, "People", "#TabPeopleButton", "#TabNamePeople",
                 Message.translation(dev.nakasar.hytale.peuples.population.Population.KEYS + "page.tab"));
+        tab(cmd, events, "Future", "#TabFutureButton", "#TabNameFuture",
+                Message.translation(dev.nakasar.hytale.peuples.equilibre.FuturePage.KEYS + "tab"));
         // Bâtir : tous les bâtiments par usage (Kevin, 2026-11-21), à la place d'Emplacements, Avant-postes et Ouvrages.
         cmd.set("#TabBuild.Visible", BuildPage.applies(village));
         // Habitants : les villages qui vivent les générations (plan, pas un lieu-dit).
         cmd.set("#TabPeople.Visible", dev.nakasar.hytale.peuples.population.Population.applies(village));
+        // Avenir : prospérité, plafond, Ambition (equilibre/FuturePage), les villages à plan.
+        cmd.set("#TabFuture.Visible", dev.nakasar.hytale.peuples.equilibre.FuturePage.applies(village));
         cmd.set("#Clock.TextSpans", Message.translation(WorldPage.KEYS + "clock").param("day", GameClock.day(store) + 1)
                 .param("hour", GameClock.hour(store)));
     }
@@ -72,6 +76,7 @@ public final class BoardTabs {
             case "Domain" -> DomainPage.open(store, ref, playerRef, village);
             case "Trade" -> dev.nakasar.hytale.peuples.world.TradePage.open(store, ref, playerRef, village);
             case "People" -> dev.nakasar.hytale.peuples.population.PeoplePage.open(store, ref, playerRef, village);
+            case "Future" -> dev.nakasar.hytale.peuples.equilibre.FuturePage.open(store, ref, playerRef, village);
             default -> {
                 return false;
             }
