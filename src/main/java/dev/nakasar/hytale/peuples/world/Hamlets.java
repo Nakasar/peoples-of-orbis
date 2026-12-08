@@ -392,7 +392,8 @@ public final class Hamlets {
     static String blocked(World world, int x, int z, Place self) {
         for (Village v : Villages.registry(world).all()) {
             VillageLayout l = Chantiers.layout(v);
-            int min = (l == null ? 64 : l.radius()) + VILLAGE_GAP;
+            // Kevin 2026-12-08 : jamais moins que la zone sans structure du village (plan entier + marge) et le lieu-dit.
+            int min = Math.max((l == null ? 64 : l.radius()) + VILLAGE_GAP, dev.nakasar.hytale.peuples.village.WildStructures.radius(v) + 24);
             if (v.horizontalDistanceSquared(x, z) < (double) min * min) {
                 return "village " + v.name();
             }

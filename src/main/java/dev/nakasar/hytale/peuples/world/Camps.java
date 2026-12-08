@@ -22,6 +22,7 @@ import dev.nakasar.hytale.peuples.village.People;
 import dev.nakasar.hytale.peuples.village.Terrain;
 import dev.nakasar.hytale.peuples.village.Village;
 import dev.nakasar.hytale.peuples.village.Villages;
+import dev.nakasar.hytale.peuples.village.WildStructures;
 import dev.nakasar.hytale.peuples.dialogue.DialogueSpeech;
 import org.joml.Vector3d;
 
@@ -219,7 +220,8 @@ public final class Camps {
             int d = MIN_DISTANCE + random.nextInt(MAX_DISTANCE - MIN_DISTANCE);
             int x = village.x() + (int) Math.round(Math.cos(angle) * d);
             int z = village.z() + (int) Math.round(Math.sin(angle) * d);
-            if (WorldLife.nearestVillage(world, x, z, MIN_DISTANCE - 30) != null || nearCamp(world, x, z, 120)) {
+            if (WorldLife.nearestVillage(world, x, z, MIN_DISTANCE - 30) != null || nearCamp(world, x, z, 120)
+                    || WildStructures.villageNear(world, x, z, Traces.EXTENT) != null) { // Kevin 2026-12-08
                 continue;
             }
             Camp c = new Camp(Long.toString(System.currentTimeMillis(), 36) + tries);

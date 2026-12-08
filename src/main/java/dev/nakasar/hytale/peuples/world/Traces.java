@@ -11,9 +11,11 @@ import com.hypixel.hytale.server.core.util.NotificationUtil;
 import dev.nakasar.hytale.peuples.annex.Routes;
 import dev.nakasar.hytale.peuples.player.PeuplesPlayer;
 import dev.nakasar.hytale.peuples.request.Requests;
+import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.village.Terrain;
 import dev.nakasar.hytale.peuples.village.Village;
 import dev.nakasar.hytale.peuples.village.Villages;
+import dev.nakasar.hytale.peuples.village.WildStructures;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
@@ -38,6 +40,13 @@ public final class Traces {
     public static final String KEYS = WorldLife.KEYS + "trace.";
     public static final int LORE_VARIANTS = 3;
     private static final String SEEDED = "~seed:";
+    /**
+     * Demi-largeur d'un vestige autour de son point de pose. Kevin 2026-12-08 : aucune structure près d'un village ; un
+     * vieux campement de chasse tiré sur une liaison courte (vers le camp trork) tombait dans le village kweebec.
+     */
+    static final int EXTENT = 16;
+    /** Points essayés le long de la liaison pour un vestige, avant d'y renoncer. */
+    private static final int TRIES = 6;
 
     private static final String[][] RUINS = {
             {},
@@ -134,12 +143,21 @@ public final class Traces {
             Routes.Path path = Links.path(world, link.a(), link.b());
             int zone = Math.max(1, Math.min(4, link.a().people().zone()));
             for (int i = 0; i < count; i++) {
-                double at = path.length() * (0.25 + random.nextDouble() * 0.5);
-                double[] p = path.point(at);
-                double[] d = path.dir(at);
-                double side = (random.nextBoolean() ? 1 : -1) * (16 + random.nextInt(10));
-                int x = (int) Math.floor(p[0] - d[1] * side);
-                int z = (int) Math.floor(p[1] + d[0] * side);
+                int x = 0;
+                int z = 0;
+                boolean found = false;
+                for (int tries = 0; tries < TRIES && !found; tries++) {
+                    double at = path.length() * (0.25 + random.nextDouble() * 0.5);
+                    double[] p = path.point(at);
+                    double[] d = path.dir(at);
+                    double side = (random.nextBoolean() ? 1 : -1) * (16 + random.nextInt(10));
+                    x = (int) Math.floor(p[0] - d[1] * side);
+                    z = (int) Math.floor(p[1] + d[0] * side);
+                    found = WildStructures.villageNear(world, x, z, EXTENT) == null;
+                }
+                if (!found) {
+                    continue; // liaison trop courte : pas de place loin des deux villages
+                }
                 boolean ruin = zone == 4 || random.nextDouble() < 0.6;
                 String[] pool = ruin ? RUINS[zone] : OLD_CAMPS[zone];
                 String prefab = pool[random.nextInt(pool.length)];
@@ -155,9 +173,9 @@ public final class Traces {
     public static void raid(World world, Village village, long day) {
         Random random = new Random();
         double angle = random.nextDouble() * Math.PI * 2;
-        // Hors de l'emprise du plan du village (rayon du plan, jusqu'à 68 blocs) et au-delà du camp des réfugiés (rayon + 10).
-        int radius = (dev.nakasar.hytale.peuples.village.Chantiers.layout(village) == null ? Villages.RADIUS
-                : dev.nakasar.hytale.peuples.village.Chantiers.layout(village).radius()) + 18;
+        // Hors de l'emprise du plan du village (paliers à venir compris) et au-delà du camp des réfugiés.
+        // Kevin 2026-12-08 : rien du mod trop près d'un village, pas même les arbres brûlés (plan entier + marge).
+        int radius = WildStructures.radius(village) + 4;
         for (int i = 0; i < 3; i++) {
             double a = angle + (i - 1) * 0.25;
             int x = village.x() + (int) Math.round(Math.cos(a) * (radius + random.nextInt(6)));
@@ -170,7 +188,24 @@ public final class Traces {
 
     static void step(World world, Store<EntityStore> store, List<Vector3d> players) {
         for (Trace t : all(world)) {
+            int extent = "raid".equals(t.type()) || "burnt".equals(t.type()) ? 0 : EXTENT;
+            if (t.placed() && WildStructures.villageNear(world, t.x(), t.z(), extent) != null) {
+                // Vestige ou arbres brûlés posés dans un village avant la règle du 8 décembre 2026 : retirés dès que la
+                // zone est chargée.
+                if (WorldLife.near(players, t.x(), t.z(), PLACE_RANGE) && Sites.loaded(world, t.x(), t.z())) {
+                    int removed = WildStructures.unpaste(world, t.prefab(), t.x(), t.z(), t.rotation());
+                    WorldLife.registry(world).put(WorldLifeRegistry.Part.TRACES, t.id(), null);
+                    PeuplesPlugin.get().getLogger().atInfo().log("Nakasar Peuples : vestige %s (%s) trop près d'un village retiré en %d %d (%d blocs)",
+                            t.id(), t.prefab(), t.x(), t.z(), removed);
+                }
+                continue;
+            }
             if (!t.placed()) {
+                // Tiré avant une fondation voisine (colon, avant-poste) ou avant cette règle : il n'apparaîtra jamais.
+                if (WildStructures.villageNear(world, t.x(), t.z(), extent) != null) {
+                    WorldLife.registry(world).put(WorldLifeRegistry.Part.TRACES, t.id(), null);
+                    continue;
+                }
                 if (WorldLife.near(players, t.x(), t.z(), PLACE_RANGE) && Sites.loaded(world, t.x(), t.z())) {
                     int ground = Sites.ground(world, t.prefab(), t.x(), t.z(), t.rotation());
                     if (ground != Terrain.NONE && Sites.pastePermanent(world, store, t.prefab(), t.x(), ground, t.z(), t.rotation())) {

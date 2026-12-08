@@ -111,11 +111,21 @@ public final class VillageBuilder {
         // Tout le plan (restes de la génération du monde retirés des emprises à venir), talus et couronnes des arbres retirés.
         // Placement libre : le campement peut se poser n'importe où dans le disque du plan.
         int reach = FreePlans.enabled(layout) ? FreePlans.maxRadius(layout) : layout.radiusUpTo(0);
-        int r = Math.max(reach + MARGIN + 2 * BLEND + 18, Footprints.siteRadius(layout) + 2);
+        // Jusqu'à la marge sans structure (WildStructures) : ses chunks sont générés maintenant, avant le village.
+        int r = Math.max(Math.max(reach + MARGIN + 2 * BLEND + 18, Footprints.siteRadius(layout) + 2), WildStructures.radius(layout));
         Terrain.load(world, cx - r, cx + r, cz - r, cz + r).whenComplete((ignored, error) -> world.execute(() -> {
             if (error != null) {
                 LOGGER.atWarning().withCause(error).log("Nakasar Peuples : chunks du village %s non chargés", name);
                 done.accept(Result.fail("loadFailed"));
+                return;
+            }
+            // Kevin 2026-12-08 : aucune structure de la génération du monde (ruines, fermes abandonnées...) près d'un village.
+            WildStructures.Found wild = WildStructures.near(world, layout, cx, cz);
+            if (wild != null) {
+                LOGGER.atInfo().log("Nakasar Peuples : site %d %d refusé pour %s : structure (%s, %d blocs) en %d %d %d à %d blocs",
+                        cx, cz, layout.getId(), wild.block(), wild.count(), wild.x(), wild.y(), wild.z(), wild.distance(cx, cz));
+                done.accept(new Result(null, Message.translation(MESSAGES + "structureNear").param("distance", wild.distance(cx, cz))
+                        .param("min", WildStructures.radius(layout)).param("x", wild.x()).param("y", wild.y()).param("z", wild.z())));
                 return;
             }
             if (FreePlans.enabled(layout)) {

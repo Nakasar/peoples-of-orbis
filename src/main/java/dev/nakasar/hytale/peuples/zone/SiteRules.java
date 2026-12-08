@@ -11,6 +11,7 @@ import dev.nakasar.hytale.peuples.village.Terrain;
 import dev.nakasar.hytale.peuples.village.Village;
 import dev.nakasar.hytale.peuples.village.VillageLayout;
 import dev.nakasar.hytale.peuples.village.Villages;
+import dev.nakasar.hytale.peuples.village.WildStructures;
 
 import java.util.List;
 
@@ -24,7 +25,7 @@ public final class SiteRules {
     public static final String KEYS = "nakasar_peuples.settler.site.";
 
     /** Pourquoi un site ne convient pas (OK : il convient). */
-    public enum Reason { OK, TOO_CLOSE_SAME, TOO_CLOSE_OTHER, PLANNED, OUT_OF_ZONE, SHORE, WATER, GROUND, RELIEF, UNLOADED, NO_LAYOUT }
+    public enum Reason { OK, TOO_CLOSE_SAME, TOO_CLOSE_OTHER, PLANNED, OUT_OF_ZONE, SHORE, WATER, GROUND, RELIEF, STRUCTURE, UNLOADED, NO_LAYOUT }
 
     /** Résultat d'un examen : la raison et le message qui l'explique. */
     public record Check(Reason reason, Message message) {
@@ -190,6 +191,12 @@ public final class SiteRules {
         }
         if (g.relief() > maxRelief(people)) {
             return new Check(Reason.RELIEF, Message.translation(KEYS + "relief").param("relief", g.relief()).param("max", maxRelief(people)));
+        }
+        // Kevin 2026-12-08 : pas de ruine ni de construction abandonnée de la génération du monde près d'un village.
+        WildStructures.Found wild = WildStructures.near(world, layout, cx, cz);
+        if (wild != null) {
+            return new Check(Reason.STRUCTURE, Message.translation(KEYS + "structure").param("distance", wild.distance(cx, cz))
+                    .param("min", WildStructures.radius(layout)));
         }
         // Kevin 2026-11-18 : aucun bâtiment des paliers à venir ne doit tomber dans une rivière ou un lac.
         String wet = Footprints.wetBuilding(world, layout, cx, cz);

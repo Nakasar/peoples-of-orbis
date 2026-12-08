@@ -21,6 +21,7 @@ import dev.nakasar.hytale.peuples.village.People;
 import dev.nakasar.hytale.peuples.village.Village;
 import dev.nakasar.hytale.peuples.village.VillageBuilder;
 import dev.nakasar.hytale.peuples.village.VillageLayout;
+import dev.nakasar.hytale.peuples.village.WildStructures;
 import dev.nakasar.hytale.peuples.village.VillageNames;
 import dev.nakasar.hytale.peuples.zone.ZoneRegistry;
 
@@ -153,6 +154,14 @@ public final class Outposts {
             double dz = (near != null ? near.z() : planned.z) - z;
             player.sendMessage(Message.translation(KEYS + "tooClose").param("name", name == null ? "?" : name)
                     .param("distance", (int) Math.sqrt(dx * dx + dz * dz)).param("min", VillageBuilder.spacing(layout)));
+            return false;
+        }
+        // Kevin 2026-12-08 : pas de village près des structures de la génération du monde (examen du terrain déjà chargé ;
+        // la fondation, 24 h plus tard, refait l'examen sur toute la zone).
+        WildStructures.Found wild = WildStructures.near(world, layout, x, z);
+        if (wild != null) {
+            player.sendMessage(Message.translation("nakasar_peuples.village.structureNear").param("distance", wild.distance(x, z))
+                    .param("min", WildStructures.radius(layout)).param("x", wild.x()).param("y", wild.y()).param("z", wild.z()));
             return false;
         }
         var inventory = InventoryComponent.getCombined(store, ref, InventoryComponent.HOTBAR_STORAGE_BACKPACK);

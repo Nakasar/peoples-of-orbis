@@ -10,7 +10,7 @@ Devenez **Champion** d'un peuple (1000 de réputation) : il vous offre une **Pie
 
 ## Fonder
 
-1. Allez où vous voulez l'avant-poste : un terrain plat, loin des autres villages (l'écart dépend du plan du peuple, 64 blocs au moins).
+1. Allez où vous voulez l'avant-poste : un terrain plat, loin des autres villages (l'écart dépend du plan du peuple, 64 blocs au moins) et des ruines ou constructions abandonnées du monde (aucune dans tout le futur village ni à moins de 24 blocs autour, environ 125 blocs du centre).
 2. Utilisez la pierre (clic secondaire) : la fenêtre **Fonder un avant-poste** s'ouvre.
 3. Choisissez l'avant-poste d'un peuple dont vous êtes Champion, puis **Fonder l'avant-poste**. La pierre est prise.
 4. Au matin suivant (6 h d'un autre jour), les colons arrivent : le campement du peuple est bâti à cet endroit, avec son nom, son dépôt, son tableau et ses premiers villageois.
