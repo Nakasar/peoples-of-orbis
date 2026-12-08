@@ -260,6 +260,16 @@ slothian), `zone/MoreVillagesSeeder` pose les suivants, 150 s après le démarra
 - **Au moins 300 blocs** de tout village d'un autre peuple.
 - Dans la **terre ferme de la zone du peuple** (centre et quatre bords du plan entier, ni rivage ni océan ; zone 1 pour
   les Kweebecs et les Trorks), sur son sol, sans eau et avec un relief modéré, comme le premier lieu.
+- **Loin des structures de la génération du monde** (Kevin, 8 décembre 2026 : « les structures générées ne doivent pas
+  pouvoir apparaître trop près des villages ») : aucune ruine, ferme ou camp abandonné, épouvantail, puits… dans le plan
+  entier (paliers à venir compris) ni à moins de 24 blocs au-delà (`village/WildStructures`, rayon
+  `Footprints.siteRadius + 24`, 126 blocs pour un village kweebec). Une structure = au moins 4 blocs construits
+  (`Chantiers.natural` faux : planches, pavés, briques, meubles, déco) au-dessus du sol ou à moins de 6 blocs dessous
+  (mines et donjons enfouis exclus) ; seules les sections dont la palette contient un tel bloc sont parcourues. La règle
+  vaut pour **toutes** les fondations, car `VillageBuilder.generate` refait l'examen après avoir chargé la zone :
+  premier lieu de chaque peuple, villages suivants, colon (`SiteRules`, raison `STRUCTURE`, nœud « Ruines »),
+  avant-poste (dès la pose de la pierre, puis à la fondation) et `/village generer`. Les chunks de cette zone étant
+  générés à la fondation, aucune structure ne peut y apparaître ensuite.
 
 Les villages se posent avec `VillageBuilder` (même nivellement `Grading` que le premier). Le registre garde le compte
 (`MoreSeeded`) ; une recherche sans site compte un échec (`MoreFailures`), et un peuple n'est plus cherché après trois

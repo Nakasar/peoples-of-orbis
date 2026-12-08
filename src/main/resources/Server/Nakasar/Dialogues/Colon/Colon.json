@@ -85,6 +85,15 @@
       ]
     },
     {
+      "Node": "Ruines",
+      "Conditions": [
+        {
+          "Type": "SettlerSite",
+          "Reason": "STRUCTURE"
+        }
+      ]
+    },
+    {
       "Node": "Examen",
       "Conditions": [
         {
@@ -281,6 +290,24 @@
     {
       "Id": "Relief",
       "TextKey": "nakasar_peuples.dialogue.Colon.reliefTexte",
+      "Responses": [
+        {
+          "TextKey": "nakasar_peuples.dialogue.Colon.chercher"
+        },
+        {
+          "TextKey": "nakasar_peuples.dialogue.Colon.rentrer",
+          "HintKey": "nakasar_peuples.dialogue.Colon.hintHome",
+          "Effects": [
+            {
+              "Type": "SettlerHome"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "Ruines",
+      "TextKey": "nakasar_peuples.dialogue.Colon.ruinesTexte",
       "Responses": [
         {
           "TextKey": "nakasar_peuples.dialogue.Colon.chercher"

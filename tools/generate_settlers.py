@@ -119,6 +119,8 @@ def dialogue():
          "This soil doesn't suit my people. We need ground of our own."),
         ("Relief", "RELIEF", "Le terrain est trop accidenté pour une place et des maisons. Trouvons plus plat.",
          "The ground is too rough for a square and houses. Let's find flatter land."),
+        ("Ruines", "STRUCTURE", "Il y a des ruines et des constructions abandonnées tout près. On ne bâtit pas sur les restes des autres : allons plus loin.",
+         "There are ruins and abandoned buildings close by. We don't build on what others left behind: let's go further."),
         ("Examen", None, "Je n'arrive pas à bien voir le terrain d'ici. Avançons un peu.",
          "I can't get a good look at the land from here. Let's move a little."),
     ]
@@ -190,6 +192,8 @@ def texts():
     t(p + "ground", "il faut du sol du peuple ({ground}) : {percent} % ici, il en faut {need} %.",
       "the people's soil is needed ({ground}): {percent}% here, {need}% needed.")
     t(p + "relief", "terrain trop accidenté ({relief} blocs d'écart, {max} au plus).", "ground too rough ({relief} blocks of difference, {max} at most).")
+    t(p + "structure", "des ruines ou une construction abandonnée à {distance} blocs (aucune à moins de {min}).",
+      "ruins or an abandoned building {distance} blocks away (none allowed within {min}).")
     t(p + "unloaded", "le terrain autour n'est pas encore chargé.", "the surrounding land isn't loaded yet.")
     for pid, (_, _, fr, en) in PEOPLES.items():
         t(p + "soil." + pid, fr, en)
