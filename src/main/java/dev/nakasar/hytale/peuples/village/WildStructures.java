@@ -3,11 +3,15 @@ package dev.nakasar.hytale.peuples.village;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.prefab.PrefabRotation;
+import com.hypixel.hytale.server.core.prefab.selection.buffer.impl.IPrefabBuffer;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -49,6 +53,27 @@ public final class WildStructures {
     /** Rayon autour du cœur où aucune structure ne doit se trouver pour ce plan. */
     public static int radius(VillageLayout layout) {
         return Footprints.siteRadius(layout) + MARGIN;
+    }
+
+    /** Rayon sans structure autour d'un village existant (plan type de son peuple, comme à sa fondation). */
+    public static int radius(Village village) {
+        VillageLayout base = VillageLayout.get(village.people().layout());
+        VillageLayout layout = base != null ? base : Chantiers.layout(village);
+        return layout == null ? Villages.RADIUS + MARGIN : radius(layout);
+    }
+
+    /**
+     * Le village trop proche pour poser en (x, z) une structure du mod (vestige, campement, arbres d'un raid perdu) qui
+     * s'étend sur `extent` blocs autour de son point de pose, ou null. Même règle que pour les structures du monde.
+     */
+    public static Village villageNear(World world, int x, int z, int extent) {
+        for (Village v : Villages.registry(world).all()) {
+            int min = radius(v) + extent;
+            if (v.horizontalDistanceSquared(x, z) < (double) min * min) {
+                return v;
+            }
+        }
+        return null;
     }
 
     /** La structure la plus proche dans le rayon du plan autour de (cx, cz), ou null. Thread du monde, terrain chargé. */
@@ -152,5 +177,71 @@ public final class WildStructures {
         String base = name.startsWith("*") ? name.substring(1) : name;
         return base.endsWith("_Source") || base.startsWith("Tree_Sap") || base.startsWith("Stalactite_")
                 || base.startsWith("Geyzer") || base.equals("Rock_Volcanic_Half");
+    }
+
+    /**
+     * Retire un prefab du mod collé en (x, ?, z) sans que sa hauteur ait été notée (vestige posé trop près d'un village
+     * avant la règle du 8 décembre 2026). La hauteur est celle où le plus de blocs du prefab sont encore en place ; seuls
+     * les blocs encore identiques au prefab sont retirés (ce qu'un joueur a changé reste), jamais le sol (terre, pierre).
+     * Thread du monde, zone chargée.
+     *
+     * @return blocs retirés, 0 si le prefab n'a pas été retrouvé, -1 s'il est introuvable
+     */
+    public static int unpaste(World world, String prefab, int x, int z, int rotation) {
+        IPrefabBuffer buffer = VillageBuilder.buffer(prefab);
+        if (buffer == null) {
+            return -1;
+        }
+        PrefabRotation rot = PrefabRotation.VALUES[Math.floorMod(rotation, 4)];
+        List<int[]> cells = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        buffer.forEachRaw(IPrefabBuffer.iterateAllColumns(), (bx, by, bz, ignored, id, f, holder, c1, c2, c3, t) -> {
+            if (id == BlockType.EMPTY_ID) {
+                return;
+            }
+            BlockType type = BlockType.getAssetMap().getAsset(id);
+            String name = type == null ? null : type.getId();
+            if (name == null || name.startsWith("Soil_") || name.startsWith("Rock_") && !built(id)) {
+                return;
+            }
+            cells.add(new int[] {rot.getX(bx, bz), by, rot.getZ(bx, bz)});
+            names.add(name);
+        }, (bx, by, bz, id, level, t) -> { }, (bx, bz, e, t) -> { }, null);
+        if (cells.isEmpty()) {
+            return 0;
+        }
+        ChunkStore chunks = world.getChunkStore();
+        int ground = new Terrain(world).surface(x, z);
+        if (ground == Terrain.NONE) {
+            return 0;
+        }
+        int bestY = Integer.MIN_VALUE;
+        int bestCount = 0;
+        for (int y = ground - 16; y <= ground + 4; y++) {
+            int n = 0;
+            for (int i = 0; i < cells.size(); i++) {
+                int[] c = cells.get(i);
+                if (names.get(i).equals(Blocks.name(chunks, x + c[0], y + c[1], z + c[2]))) {
+                    n++;
+                }
+            }
+            if (n > bestCount) {
+                bestCount = n;
+                bestY = y;
+            }
+        }
+        // Moins de la moitié des blocs retrouvés : ce n'est pas (ou plus) ce prefab, on n'y touche pas.
+        if (bestCount * 2 < cells.size()) {
+            return 0;
+        }
+        int removed = 0;
+        for (int i = 0; i < cells.size(); i++) {
+            int[] c = cells.get(i);
+            if (names.get(i).equals(Blocks.name(chunks, x + c[0], bestY + c[1], z + c[2]))
+                    && Blocks.set(chunks, x + c[0], bestY + c[1], z + c[2], null, 0)) {
+                removed++;
+            }
+        }
+        return removed;
     }
 }
