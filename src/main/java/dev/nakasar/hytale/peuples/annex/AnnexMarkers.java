@@ -55,7 +55,7 @@ public final class AnnexMarkers {
     /** Refait l'instantané du monde (fil du monde) et branche le fournisseur au premier passage. */
     public static void refresh(World world) {
         List<Entry> entries = new ArrayList<>();
-        BlockMapMarkersResource banners = BlockMapMarkersResource.of(world);
+        BlockMapMarkersResource banners = BlockMapMarkersResource.get(world);
         for (Village village : Villages.registry(world).all()) {
             String villageMarker = null;
             if (village.hasBanner()) {

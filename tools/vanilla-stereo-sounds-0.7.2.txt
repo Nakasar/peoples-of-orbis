@@ -284,3 +284,7 @@ SFX_Z1_Emit_Plains_Gen_Night_Wind
 SFX_Z3_Emit_Tree_Creak
 SFX_Z3_Emit_Wind_Leaves_Stereo
 SFX_Z3_Forest_Day_General
+# Ajoutés le 2026-12-09 : évènements stéréo nouveaux dans Assets.zip 0.8.0-pre.8 (Hytale 8.0), même relevé des .ogg.
+SFX_Consume_Food_Bites_Local
+SFX_Drink_Gulps_Local
+SFX_Health_Potion_Drink_Gulps_Local

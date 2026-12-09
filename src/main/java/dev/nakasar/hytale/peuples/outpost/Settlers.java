@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.NotificationUtil;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.dialogue.Dialogue;
 import dev.nakasar.hytale.peuples.dialogue.Dialogues;
@@ -191,7 +191,7 @@ public final class Settlers {
         Ref<EntityStore> ref = spawned.first();
         store.ensureAndGetComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
         if (!following) {
-            NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
             if (npc != null) {
                 npc.setLeashPoint(new Vector3d(at));
             }

@@ -4049,3 +4049,12 @@ Rock_Crystal_Void_Small
 # Volcan intérieur (Server/Item/Items/Rock/Volcanic/Rock_Volcanic_Cracked_Incandescent.json ; Server/Item/Block/Fluids/Lava_Source.json, lave des prefabs vanilla Cave/Nodes/*/Lava), vus dans Assets.zip 0.7.2 le 24 octobre 2026 :
 Rock_Volcanic_Cracked_Incandescent
 Lava_Source
+# Ajoutés le 2026-12-09 : blocs nouveaux dans Assets.zip 0.8.0-pre.8 (Hytale 8.0).
+Deco_Penguin_Plush
+Plant_Crop_Mushroom_Block_Blue_Trunk_Full
+Plant_Crop_Mushroom_Block_Brown_Trunk_Full
+Plant_Crop_Mushroom_Block_Green_Trunk_Full
+Plant_Crop_Mushroom_Block_Purple_Trunk_Full
+Plant_Crop_Mushroom_Block_Red_Trunk_Full
+Plant_Crop_Mushroom_Block_White_Trunk_Full
+Plant_Crop_Mushroom_Block_Yellow_Trunk_Full

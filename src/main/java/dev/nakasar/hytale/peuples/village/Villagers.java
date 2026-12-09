@@ -9,7 +9,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.npc.INonPlayerCharacter;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.request.GameClock;
 import dev.nakasar.hytale.peuples.request.Requests;
@@ -421,7 +421,7 @@ public final class Villagers {
         }
         Ref<EntityStore> ref = spawned.first();
         store.ensureAndGetComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         if (npc != null) {
             npc.setLeashPoint(new Vector3d(want.target()));
         }
@@ -431,7 +431,7 @@ public final class Villagers {
 
     /** Déplace le point d'attache vers la cible ; téléporte un villageois coincé loin d'elle quand personne ne regarde. */
     private static void follow(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d target, List<Vector3d> players, float dt) {
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         if (npc == null) {
             return;
         }

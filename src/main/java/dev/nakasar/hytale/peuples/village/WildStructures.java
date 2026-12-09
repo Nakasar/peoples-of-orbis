@@ -105,7 +105,7 @@ public final class WildStructures {
                 if (nx * nx + nz * nz > r2) {
                     continue;
                 }
-                for (int sy = ChunkUtil.MIN_SECTION; sy < ChunkUtil.MIN_SECTION + ChunkUtil.HEIGHT_SECTIONS; sy++) {
+                for (int sy = 0; sy < ChunkUtil.HEIGHT_SECTIONS; sy++) {
                     Ref<ChunkStore> ref = chunks.getChunkSectionReference(sx, sy, sz);
                     if (ref == null || !ref.isValid()) {
                         continue;

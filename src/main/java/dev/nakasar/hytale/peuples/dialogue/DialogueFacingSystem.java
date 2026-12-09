@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.Steering;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.systems.AvoidanceSystem;
@@ -29,7 +29,7 @@ import java.util.Set;
 public final class DialogueFacingSystem extends EntityTickingSystem<EntityStore> {
 
     private static final Query<EntityStore> QUERY =
-            Query.and(NPCEntity.getComponentType(), TransformComponent.getComponentType());
+            Query.and(NPCComponent.getComponentType(), TransformComponent.getComponentType());
     private static final Set<Dependency<EntityStore>> DEPENDENCIES = Set.of(
             new SystemDependency<>(Order.AFTER, AvoidanceSystem.class),
             new SystemDependency<>(Order.BEFORE, SteeringSystem.class));
@@ -79,7 +79,7 @@ public final class DialogueFacingSystem extends EntityTickingSystem<EntityStore>
             DialogueFacing.TALKS.remove(ref, talk);
             return;
         }
-        NPCEntity npc = chunk.getComponent(index, NPCEntity.getComponentType());
+        NPCComponent npc = chunk.getComponent(index, NPCComponent.getComponentType());
         Role role = npc == null ? null : npc.getRole();
         if (role == null || flat < 1e-3) {
             return;
