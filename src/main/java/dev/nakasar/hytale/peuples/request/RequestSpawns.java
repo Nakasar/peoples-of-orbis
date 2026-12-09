@@ -7,7 +7,7 @@ import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.server.core.universe.world.npc.INonPlayerCharacter;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import it.unimi.dsi.fastutil.Pair;
 import org.joml.Vector3d;
@@ -175,7 +175,7 @@ public final class RequestSpawns {
 
     /** Rôle du PNJ, ou null. */
     public static String role(Store<EntityStore> store, Ref<EntityStore> ref) {
-        NPCEntity npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCComponent.getComponentType());
         return npc == null ? null : npc.getRoleName();
     }
 

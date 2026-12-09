@@ -13,7 +13,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.request.Requests;
 import dev.nakasar.hytale.peuples.village.Blocks;
@@ -164,9 +164,9 @@ public final class EchoSpring {
     private static void removeSprouts(Store<EntityStore> store, int cx, int cy, int cz) {
         Vector3d at = new Vector3d(cx, cy, cz);
         List<Ref<EntityStore>> found = new ArrayList<>();
-        store.forEachChunk(NPCEntity.getComponentType(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> b) -> {
+        store.forEachChunk(NPCComponent.getComponentType(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> b) -> {
             for (int i = 0; i < chunk.size(); i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
                 TransformComponent t = chunk.getComponent(i, TransformComponent.getComponentType());
                 String role = npc == null ? null : npc.getRoleName();
                 if (t != null && role != null && role.startsWith("Kweebec_Sproutling") && t.getPosition().distanceSquared(at) <= 24 * 24) {

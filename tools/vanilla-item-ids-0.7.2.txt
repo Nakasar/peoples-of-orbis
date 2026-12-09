@@ -2989,3 +2989,13 @@ Wood_Wisteria_Wild_Branch_Short
 Wood_Wisteria_Wild_Roots
 Wood_Wisteria_Wild_Trunk
 Wood_Wisteria_Wild_Trunk_Full
+# Ajoutés le 2026-12-09 : objets nouveaux dans Assets.zip 0.8.0-pre.8 (Hytale 8.0).
+Deco_Penguin_Plush
+Plant_Crop_Mushroom_Block_Blue_Trunk_Full
+Plant_Crop_Mushroom_Block_Brown_Trunk_Full
+Plant_Crop_Mushroom_Block_Green_Trunk_Full
+Plant_Crop_Mushroom_Block_Purple_Trunk_Full
+Plant_Crop_Mushroom_Block_Red_Trunk_Full
+Plant_Crop_Mushroom_Block_White_Trunk_Full
+Plant_Crop_Mushroom_Block_Yellow_Trunk_Full
+Tool_Spyglass_Scrap

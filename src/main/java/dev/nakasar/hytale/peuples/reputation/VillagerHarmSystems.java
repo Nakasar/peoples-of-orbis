@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.village.People;
 import dev.nakasar.hytale.peuples.village.Village;
 import dev.nakasar.hytale.peuples.village.Villages;
@@ -82,7 +82,7 @@ public final class VillagerHarmSystems {
 
         @Override
         public Query<EntityStore> getQuery() {
-            return Query.and(NPCEntity.getComponentType(), ReputationGroupComponent.getComponentType());
+            return Query.and(NPCComponent.getComponentType(), ReputationGroupComponent.getComponentType());
         }
 
         @Override
@@ -112,7 +112,7 @@ public final class VillagerHarmSystems {
 
         @Override
         public Query<EntityStore> getQuery() {
-            return Query.and(NPCEntity.getComponentType(), ReputationGroupComponent.getComponentType());
+            return Query.and(NPCComponent.getComponentType(), ReputationGroupComponent.getComponentType());
         }
 
         @Override

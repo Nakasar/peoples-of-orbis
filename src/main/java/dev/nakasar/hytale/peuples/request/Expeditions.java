@@ -15,7 +15,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.NotificationUtil;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.boss.QuestBosses;
 import dev.nakasar.hytale.peuples.player.PeuplesPlayer;
@@ -224,7 +224,7 @@ public final class Expeditions {
         r.setPosition((int) Math.floor(lead.x()), (int) Math.floor(lead.y()), (int) Math.floor(lead.z()));
         // Les assaillants marchent sur le groupe (point d'attache des pillards, comme le cœur du village dans un raid).
         for (Ref<EntityStore> a : RequestSpawns.of(key, RequestSpawns.Kind.AMBUSH)) {
-            NPCEntity npc = store.getComponent(a, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(a, NPCComponent.getComponentType());
             if (npc != null) {
                 npc.setLeashPoint(new Vector3d(lead));
             }
@@ -491,7 +491,7 @@ public final class Expeditions {
             return;
         }
         World world = store.getExternalData().getWorld();
-        NPCEntity npc = store.getComponent(boss, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(boss, NPCComponent.getComponentType());
         Vector3d leash = npc == null || npc.getLeashPoint() == null ? at : new Vector3d(npc.getLeashPoint());
         for (String role : roles) {
             RequestSystem.spawnOnGround(world, store, key, RequestSpawns.Kind.ADD, role, (int) Math.floor(at.x()),

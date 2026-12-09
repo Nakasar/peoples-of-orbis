@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntitySta
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import org.joml.Vector3d;
 
@@ -131,7 +131,7 @@ public final class QuestBossBar extends TickingSystem<EntityStore> {
 
         List<Elite> engaged = new ArrayList<>();
         BiConsumer<ArchetypeChunk<EntityStore>, CommandBuffer<EntityStore>> collector = (chunk, buffer) -> collect(chunk, store, engaged);
-        store.forEachChunk(NPCEntity.getComponentType(), collector);
+        store.forEachChunk(NPCComponent.getComponentType(), collector);
 
         for (PlayerRef player : players) {
             Ref<EntityStore> ref = player.getReference();
@@ -163,7 +163,7 @@ public final class QuestBossBar extends TickingSystem<EntityStore> {
 
     private static void collect(ArchetypeChunk<EntityStore> chunk, Store<EntityStore> store, List<Elite> engaged) {
         for (int i = 0; i < chunk.size(); i++) {
-            NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+            NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
             String role = npc == null ? null : npc.getRoleName();
             if (role == null || !ELITES.contains(role)) {
                 continue;
@@ -221,14 +221,14 @@ public final class QuestBossBar extends TickingSystem<EntityStore> {
             if (elite.label() != null) {
                 name = Message.join(name, Message.raw("  " + elite.label()));
             }
-            player.getPacketHandler().writeNoCache(new UpdateBossBar(elite.networkId(), name.getFormattedMessage(), false, false));
+            player.getPacketHandler().writeNoCache(new UpdateBossBar(elite.networkId(), name.getFormattedMessage(), false, false, null));
             SHOWN.put(uuid, new Shown(world, elite.networkId(), player, elite.label()));
         }
     }
 
     private static void hide(PlayerRef player, int networkId) {
         try {
-            player.getPacketHandler().writeNoCache(new UpdateBossBar(networkId, null, true, false));
+            player.getPacketHandler().writeNoCache(new UpdateBossBar(networkId, null, true, false, null));
         } catch (RuntimeException ignored) {
             // Session fermée : plus de client à prévenir.
         }

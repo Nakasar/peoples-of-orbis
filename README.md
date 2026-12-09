@@ -1,6 +1,6 @@
 # Peuples d'Orbis
 
-Mod **Hytale** (serveur `0.7.x`) de Nakasar : des villages vivants des peuples d'Orbis (Kweebecs, Trorks, Feran,
+Mod **Hytale** (serveur `0.8.x`, Hytale 8.0 ; passage depuis 0.7 : [docs/migration-0.8.0.md](docs/migration-0.8.0.md)) de Nakasar : des villages vivants des peuples d'Orbis (Kweebecs, Trorks, Feran,
 Renoncés, Slothians) qui grandissent avec l'aide du joueur, façon Millénaire. Tableau des demandes, dépôt, dialogues,
 réputation par village et par peuple, échoppes de troc par rang, raids, chaînes de quêtes et zones de progression.
 
@@ -32,7 +32,7 @@ messages de commit sont ceux de hytale-modding.
 - **JDK 25**. Le build utilise une *toolchain* Gradle : si aucun JDK 25 n'est installé, le plugin `foojay-resolver`
   le télécharge.
 - Le wrapper Gradle (`./gradlew`) télécharge Gradle 9.8.1 ; l'artefact serveur `com.hypixel.hytale:Server` (version
-  `hytale_version` dans `gradle.properties`) vient du Maven officiel `https://maven.hytale.com/release`.
+  `hytale_version` dans `gradle.properties`) vient du Maven officiel `https://maven.hytale.com/release` ou, pour une pre-release (`0.8.0-pre.8`), `https://maven.hytale.com/pre-release`.
 - Pour le wiki : Node 20 ou plus.
 
 ## Construire

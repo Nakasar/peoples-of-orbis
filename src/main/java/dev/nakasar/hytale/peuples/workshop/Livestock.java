@@ -8,7 +8,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.npc.INonPlayerCharacter;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.request.GameClock;
 import dev.nakasar.hytale.peuples.village.Terrain;
@@ -83,7 +83,7 @@ public final class Livestock {
                 List<Ref<EntityStore>> refs = alive(key);
                 // Spécialité changée (ou rôle d'une ancienne version) : la bête part, une bonne viendra.
                 for (Ref<EntityStore> r : new ArrayList<>(refs)) {
-                    NPCEntity npc = store.getComponent(r, NPCEntity.getComponentType());
+                    NPCComponent npc = store.getComponent(r, NPCComponent.getComponentType());
                     if (npc == null || !roles.contains(npc.getRoleName())) {
                         remove(store, r);
                         refs.remove(r);
@@ -111,7 +111,7 @@ public final class Livestock {
     private static String nextRole(Store<EntityStore> store, List<Ref<EntityStore>> refs, List<String> roles) {
         Map<String, Integer> count = new HashMap<>();
         for (Ref<EntityStore> r : refs) {
-            NPCEntity npc = store.getComponent(r, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(r, NPCComponent.getComponentType());
             if (npc != null) {
                 count.merge(npc.getRoleName(), 1, Integer::sum);
             }
@@ -153,7 +153,7 @@ public final class Livestock {
         }
         Ref<EntityStore> ref = spawned.first();
         store.ensureAndGetComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         if (npc != null) {
             int cx = Math.floorDiv(x0 + x1, 2);
             int cz = Math.floorDiv(z0 + z1, 2);
@@ -167,7 +167,7 @@ public final class Livestock {
     }
 
     /** Pas de butin : le système vanilla DropDeathItems saute un rôle dont le butin est déjà lâché. */
-    static void noLoot(NPCEntity npc) {
+    static void noLoot(NPCComponent npc) {
         if (npc.getRole() != null && !npc.getRole().hasDroppedDeathItems()) {
             npc.getRole().setDeathItemsDropped();
         }
