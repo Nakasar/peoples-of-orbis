@@ -13,7 +13,7 @@ import com.hypixel.hytale.server.core.universe.world.npc.INonPlayerCharacter;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.NotificationUtil;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.request.Requests;
 import dev.nakasar.hytale.peuples.village.Terrain;
@@ -119,7 +119,7 @@ public final class WorldLife {
         }
         Ref<EntityStore> ref = spawned.first();
         store.ensureAndGetComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         if (npc != null) {
             npc.setLeashPoint(new Vector3d(at));
         }
@@ -217,7 +217,7 @@ public final class WorldLife {
         if (ref == null || !ref.isValid()) {
             return;
         }
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         if (npc != null) {
             Vector3d leash = npc.getLeashPoint();
             if (leash == null || leash.distanceSquared(to) > 0.25) {

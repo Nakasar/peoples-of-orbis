@@ -17,7 +17,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.NotificationUtil;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.player.PeuplesPlayer;
 import dev.nakasar.hytale.peuples.reputation.Rank;
@@ -164,9 +164,9 @@ public final class MeatOfferings extends RefSystem<EntityStore> {
     /** Vrai si un PNJ trork (rôle *Trork*, comme le groupe vanilla) est à moins de {@value #EATER_REACH} blocs. */
     private static boolean trorkNear(Store<EntityStore> store, Vector3d at) {
         boolean[] found = {false};
-        store.forEachChunk(NPCEntity.getComponentType(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> b) -> {
+        store.forEachChunk(NPCComponent.getComponentType(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> b) -> {
             for (int i = 0; i < chunk.size() && !found[0]; i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
                 TransformComponent t = chunk.getComponent(i, TransformComponent.getComponentType());
                 String role = npc == null ? null : npc.getRoleName();
                 if (t != null && role != null && role.contains("Trork")

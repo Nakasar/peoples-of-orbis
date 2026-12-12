@@ -51,6 +51,6 @@ public final class ChantierMarkers {
 
     private static void send(PlayerRef player, Matrix4d matrix, Vector3f color, int flags) {
         player.getPacketHandler().write(new DisplayDebug(DebugShape.Cube, Matrix4dUtil.asFloatData(matrix), color, SECONDS,
-                (byte) flags, null, DebugUtils.DEFAULT_OPACITY));
+                (byte) flags, null, DebugUtils.DEFAULT_OPACITY, null));
     }
 }

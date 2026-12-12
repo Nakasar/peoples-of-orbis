@@ -10,7 +10,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.reputation.Reputations;
 import dev.nakasar.hytale.peuples.village.Village;
 import dev.nakasar.hytale.peuples.village.Villages;
@@ -24,7 +24,7 @@ public final class LivestockDeathSystem extends DeathSystems.OnDeathSystem {
 
     @Override
     public Query<EntityStore> getQuery() {
-        return NPCEntity.getComponentType();
+        return NPCComponent.getComponentType();
     }
 
     @Override
@@ -32,7 +32,7 @@ public final class LivestockDeathSystem extends DeathSystems.OnDeathSystem {
         if (Livestock.owner(ref) == null) {
             return;
         }
-        NPCEntity npc = buffer.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = buffer.getComponent(ref, NPCComponent.getComponentType());
         if (npc != null) {
             Livestock.noLoot(npc);
         }

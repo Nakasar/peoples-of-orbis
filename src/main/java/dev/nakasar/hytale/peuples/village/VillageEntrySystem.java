@@ -131,7 +131,7 @@ public final class VillageEntrySystem extends TickingSystem<EntityStore> {
 
     private static void reveal(World world, Store<EntityStore> store, Ref<EntityStore> ref, Village village) {
         int[] b = village.banner();
-        BlockMapMarkersResource.BlockMapMarkerData marker = BlockMapMarkersResource.of(world).getMarker(b[0], b[1], b[2]);
+        BlockMapMarkersResource.BlockMapMarkerData marker = BlockMapMarkersResource.get(world).getMarker(b[0], b[1], b[2]);
         if (marker == null || marker.getMarkerId() == null) {
             return;
         }

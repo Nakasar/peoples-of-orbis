@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.HealthRegenState;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.WorldSupport;
 import dev.nakasar.hytale.peuples.request.RequestSpawns;
 import dev.nakasar.hytale.peuples.world.WorldLife;
@@ -54,7 +54,7 @@ public final class VillageNoRegenSystem extends EntityTickingSystem<EntityStore>
     /** PNJ amicaux dont la régénération a été coupée pour un assaut : rendue à la fin de l'assaut. */
     private static final Set<Ref<EntityStore>> ASSAULT_BLOCKED = Collections.newSetFromMap(Collections.synchronizedMap(new IdentityHashMap<>()));
 
-    private static final Query<EntityStore> QUERY = Query.and(NPCEntity.getComponentType(), HealthRegenState.getComponentType());
+    private static final Query<EntityStore> QUERY = Query.and(NPCComponent.getComponentType(), HealthRegenState.getComponentType());
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static final Set<Dependency<EntityStore>> DEPENDENCIES = Set.of(
@@ -106,7 +106,7 @@ public final class VillageNoRegenSystem extends EntityTickingSystem<EntityStore>
         if (world == null || world.getDefaultPlayerAttitude() != Attitude.HOSTILE) {
             return; // PNJ amical, neutre ou indifférent : régénération vanilla
         }
-        NPCEntity npc = chunk.getComponent(index, NPCEntity.getComponentType());
+        NPCComponent npc = chunk.getComponent(index, NPCComponent.getComponentType());
         if (owner != null || (npc != null && npc.getRoleName() != null && npc.getRoleName().startsWith("Nakasar_Peuples_"))) {
             regen.setRegenEnabled(false);
             return;

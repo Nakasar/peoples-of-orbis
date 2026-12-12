@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.npc.INonPlayerCharacter;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.reputation.Reputations;
 import dev.nakasar.hytale.peuples.request.GameClock;
 import dev.nakasar.hytale.peuples.request.Requests;
@@ -128,7 +128,7 @@ public final class Convoys {
             double halt = Infrastructures.nightHalt(world, village, path, a.convoyAt());
             if (halt >= 0 && a.convoyAt() >= halt - Infrastructures.HALT_BEFORE) {
                 for (int i = 0; i < refs.size(); i++) {
-                    NPCEntity npc = store.getComponent(refs.get(i), NPCEntity.getComponentType());
+                    NPCComponent npc = store.getComponent(refs.get(i), NPCComponent.getComponentType());
                     if (npc != null) {
                         npc.setLeashPoint(ground(world, a, path, a.convoyAt(), i));
                     }
@@ -181,7 +181,7 @@ public final class Convoys {
         a.setConvoyAt(best);
         double ahead = target(path, best);
         for (int i = 0; i < refs.size(); i++) {
-            NPCEntity npc = store.getComponent(refs.get(i), NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(refs.get(i), NPCComponent.getComponentType());
             if (npc != null) {
                 npc.setLeashPoint(ground(world, a, path, ahead, i));
             }
@@ -236,7 +236,7 @@ public final class Convoys {
             }
             Ref<EntityStore> ref = spawned.first();
             store.ensureAndGetComponent(ref, EntityStore.REGISTRY.getNonSerializedComponentType());
-            NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
             if (npc != null) {
                 npc.setLeashPoint(ground(world, a, path, ahead, i));
             }

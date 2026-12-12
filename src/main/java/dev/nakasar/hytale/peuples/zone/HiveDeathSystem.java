@@ -10,7 +10,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.raid.Raids;
 
 /**
@@ -21,12 +21,12 @@ public final class HiveDeathSystem extends DeathSystems.OnDeathSystem {
 
     @Override
     public Query<EntityStore> getQuery() {
-        return NPCEntity.getComponentType();
+        return NPCComponent.getComponentType();
     }
 
     @Override
     public void onComponentAdded(Ref<EntityStore> ref, DeathComponent death, Store<EntityStore> store, CommandBuffer<EntityStore> buffer) {
-        NPCEntity npc = buffer.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = buffer.getComponent(ref, NPCComponent.getComponentType());
         String role = npc == null ? null : npc.getRoleName();
         int points = points(role);
         if (points <= 0) {

@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.workshop.Workshop;
 import dev.nakasar.hytale.peuples.workshop.Workshops;
 import org.joml.Vector3d;
@@ -277,7 +277,7 @@ public final class Rebuilds {
                 inside.add(r);
             }
         }
-        store.forEachChunk(NPCEntity.getComponentType(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer) -> {
+        store.forEachChunk(NPCComponent.getComponentType(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer) -> {
             for (int i = 0; i < chunk.size(); i++) {
                 TransformComponent t = chunk.getComponent(i, TransformComponent.getComponentType());
                 if (t == null) {
@@ -318,7 +318,7 @@ public final class Rebuilds {
         for (PlayerRef p : world.getPlayerRefs()) {
             refs.add(p.getReference());
         }
-        store.forEachChunk(NPCEntity.getComponentType(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer) -> {
+        store.forEachChunk(NPCComponent.getComponentType(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer) -> {
             for (int i = 0; i < chunk.size(); i++) {
                 TransformComponent t = chunk.getComponent(i, TransformComponent.getComponentType());
                 if (t != null && t.getPosition().x() >= x0 && t.getPosition().x() < x1 + 1 && t.getPosition().z() >= z0

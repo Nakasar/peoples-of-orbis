@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.player.PeuplesPlayer;
 import dev.nakasar.hytale.peuples.village.Village;
 import dev.nakasar.hytale.peuples.village.Villages;
@@ -39,7 +39,7 @@ public final class RequestDeathSystem extends DeathSystems.OnDeathSystem {
 
     @Override
     public Query<EntityStore> getQuery() {
-        return NPCEntity.getComponentType();
+        return NPCComponent.getComponentType();
     }
 
     @Override
@@ -96,7 +96,7 @@ public final class RequestDeathSystem extends DeathSystems.OnDeathSystem {
             return;
         }
         // Chasse : un PNJ d'un rôle chassé, tué par un joueur.
-        NPCEntity npc = buffer.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = buffer.getComponent(ref, NPCComponent.getComponentType());
         TransformComponent transform = buffer.getComponent(ref, TransformComponent.getComponentType());
         Damage info = death.getDeathInfo();
         if (npc == null || transform == null || info == null || !(info.getSource() instanceof Damage.EntitySource source)) {

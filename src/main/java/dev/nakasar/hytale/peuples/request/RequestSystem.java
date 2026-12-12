@@ -7,7 +7,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.player.PeuplesPlayer;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.nakasar.hytale.peuples.raid.Raids;
@@ -315,7 +315,7 @@ public final class RequestSystem extends TickingSystem<EntityStore> {
         Ref<EntityStore> spawned = RequestSpawns.spawn(store, key, kind, role, new Vector3d(spot[0] + 0.5, spot[1], spot[2] + 0.5),
                 (float) random.nextDouble(-Math.PI, Math.PI));
         if (spawned != null && leash != null) {
-            NPCEntity npc = store.getComponent(spawned, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(spawned, NPCComponent.getComponentType());
             if (npc != null) {
                 npc.setLeashPoint(new Vector3d(leash));
             }

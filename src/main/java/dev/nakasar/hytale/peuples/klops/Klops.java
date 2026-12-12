@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.NotificationUtil;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import dev.nakasar.hytale.peuples.PeuplesPlugin;
 import dev.nakasar.hytale.peuples.player.PeuplesPlayer;
 import dev.nakasar.hytale.peuples.request.GameClock;
@@ -124,7 +124,7 @@ public final class Klops {
         wanderer = spawned.first();
         stopVillage = village.id();
         store.ensureAndGetComponent(wanderer, EntityStore.REGISTRY.getNonSerializedComponentType());
-        NPCEntity npc = store.getComponent(wanderer, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(wanderer, NPCComponent.getComponentType());
         if (npc != null) {
             npc.setLeashPoint(new Vector3d(at));
         }

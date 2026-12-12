@@ -68,7 +68,7 @@ public final class Terrain {
         List<int[]> out = new ArrayList<>();
         for (int cx = ChunkUtil.chunkCoordinate(Math.min(x0, x1)); cx <= ChunkUtil.chunkCoordinate(Math.max(x0, x1)); cx++) {
             for (int cz = ChunkUtil.chunkCoordinate(Math.min(z0, z1)); cz <= ChunkUtil.chunkCoordinate(Math.max(z0, z1)); cz++) {
-                for (int cy = ChunkUtil.MIN_SECTION; cy < ChunkUtil.MIN_SECTION + ChunkUtil.HEIGHT_SECTIONS; cy++) {
+                for (int cy = 0; cy < ChunkUtil.HEIGHT_SECTIONS; cy++) {
                     out.add(new int[]{cx, cy, cz});
                 }
             }

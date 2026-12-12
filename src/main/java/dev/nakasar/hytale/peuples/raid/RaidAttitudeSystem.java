@@ -13,7 +13,7 @@ import com.hypixel.hytale.server.npc.blackboard.Blackboard;
 import com.hypixel.hytale.server.npc.blackboard.view.attitude.AttitudeView;
 import com.hypixel.hytale.server.npc.blackboard.view.attitude.IAttitudeProvider;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.BlackboardSystems;
 
 import java.util.Set;
@@ -96,7 +96,7 @@ public final class RaidAttitudeSystem extends StoreSystem<EntityStore> {
     }
 
     private static String role(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor) {
-        NPCEntity npc = accessor.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = accessor.getComponent(ref, NPCComponent.getComponentType());
         return npc == null ? null : npc.getRoleName();
     }
 }

@@ -1,8 +1,8 @@
 package dev.nakasar.hytale.peuples.zone;
 
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.worldgen.chunk.ChunkGenerator;
-import com.hypixel.hytale.server.worldgen.chunk.ZoneBiomeResult;
+import com.hypixel.hytale.builtin.worldgen.chunk.ChunkGenerator;
+import com.hypixel.hytale.builtin.worldgen.chunk.ZoneBiomeResult;
 
 /**
  * Les zones du monde par défaut (World/Default/Zones.json : Zone1 à Zone4, chacune en paliers Zone<n>_Tier<t>, plus
