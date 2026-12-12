@@ -39,11 +39,22 @@ Inchangé et revérifié : `NPCPlugin.NPCEntityRegenerateStatsSystem` (même cod
 - Attaques vanilla des PNJ : `RootInteractions` enveloppées dans `EffectCondition` + `Hit_Interrupt_Begin/Finish_Protected_Attack`
   (nouvel effet `Hit_Interrupt_Stunned`) ; recul `Knockback.Type: Angled` (le format `RelativeX/RelativeZ` reste lu).
   `NPC_Attack_Melee_Damage` n'a plus de recul (Force 0).
-- Objets : `Tool_Spyglass` retiré (`Tool_Spyglass_Scrap`), nouveaux `Deco_Penguin_Plush`,
+- Objets : `Tool_Spyglass` renommé `Tool_Spyglass_Scrap` dans les pre-releases puis rétabli en 0.8.1, nouveaux `Deco_Penguin_Plush`,
   `Plant_Crop_Mushroom_Block_*_Trunk_Full`. Sons stéréo nouveaux : `SFX_Consume_Food_Bites_Local`,
   `SFX_Drink_Gulps_Local`, `SFX_Health_Potion_Drink_Gulps_Local`. 1 124 prefabs vanilla nouveaux ou déplacés
   (`Server/Prefabs/Orbis/...`). Les listes `tools/vanilla-*-0.7.2.txt` ont été complétées (nom de fichier gardé).
 - `Common.ui` vanilla : seulement des ajouts (styles `ShrinkTextToFit`, `@DefaultLongTextTooltipStyle`).
+
+## 0.8.1 (version publiée, 2026-12-12)
+
+- `hytale_version=0.8.1` (Maven `https://maven.hytale.com/release`) ; `hytale_server_range=>=0.8.0 <0.9.0` (la
+  borne `-pre.1` n'est plus utile). Le dépôt `pre-release` reste déclaré pour tester les prochaines pre-releases.
+- API : aucune classe retirée et aucune signature publique changée par rapport à 0.8.0-pre.8 (15 classes modifiées,
+  surtout réseau et authentification). Seul changement d'asset côté serveur : `ParticleSystem.BoundingRadius` doit
+  être positif ou nul (les mods utilisent 1 à 3).
+- Assets (`Assets.zip` 0.8.1 contre pre-release) : `Tool_Spyglass` revient à la place de `Tool_Spyglass_Scrap`,
+  bateau et animations d'aviron déplacés (`Common/Items/Vehicles/Boat/`, `Common/Characters/Animations/Row/`),
+  traductions. Aucun id ni fichier utilisé par les mods n'est touché.
 
 ## À vérifier en jeu
 

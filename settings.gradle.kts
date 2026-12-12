@@ -17,7 +17,7 @@ dependencyResolutionManagement {
             url = uri("https://maven.hytale.com/release")
             content { includeGroup("com.hypixel.hytale") }
         }
-        // Pre-releases du serveur (ex. 0.8.0-pre.8 = Hytale 8.0.0)
+        // Pre-releases du serveur (inutile en 0.8.1, gardé pour tester les prochaines pre-releases)
         maven {
             name = "HytalePreRelease"
             url = uri("https://maven.hytale.com/pre-release")
